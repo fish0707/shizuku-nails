@@ -1,5 +1,4 @@
 {
-  "_說明": "網站價目與服務項目，由後台 /admin 的「價目」分頁修改。services 是服務項目（可新增、改名、刪除、排序），groups 是加購等固定項目（只改價格）。部署時 scripts/build.mjs 會套用到網頁，代號說明見該檔開頭。",
   "services": [
     {
       "key": "single",
@@ -22,16 +21,16 @@
     {
       "key": "french",
       "name": "法式美甲",
-      "price": 1900,
-      "from": false,
+      "price": 1600,
+      "from": true,
       "desc": "含基礎保養。經典法式線條，純淨俐落。",
       "image": "french.jpg",
       "badge": "Classic"
     },
     {
       "key": "design",
-      "name": "造型款設計",
-      "price": 1400,
+      "name": "優惠造型款設計",
+      "price": 1299,
       "from": true,
       "desc": "含基礎保養，依款式計價，不含延甲・飾品。",
       "image": "design.jpg",
@@ -40,7 +39,7 @@
     {
       "key": "custom",
       "name": "傳圖客製設計",
-      "price": 2000,
+      "price": 1600,
       "from": true,
       "desc": "依圖報價，延甲・飾品另計。最多三款為限，為你量身打造專屬指尖。",
       "image": "care.jpg",
@@ -99,12 +98,12 @@
         {
           "key": "curved",
           "label": "上翹甲、甲型彎曲",
-          "price": 200
+          "price": 100
         },
         {
           "key": "shortNail",
           "label": "超短甲（指甲齊肉）",
-          "price": 100
+          "price": 50
         }
       ]
     },
@@ -118,5 +117,6 @@
         }
       ]
     }
-  ]
+  ],
+  "_說明": "網站價目與服務項目，由後台 /admin 的「價目」分頁修改。services 是服務項目（可新增、改名、刪除、排序），groups 是加購等固定項目（只改價格）。部署時 scripts/build.mjs 會套用到網頁，代號說明見該檔開頭。"
 }
