@@ -108,12 +108,12 @@
     <div class="sec-title">選擇服務</div>
     <div style="display:flex;flex-direction:column;gap:10px;">
 
-      <div class="svc-card" onclick="selectService(this,'單色／漸層',600,null)">
+      <div class="svc-card" onclick="selectService(this,'單色／漸層',1600,null)">
         <img src="ombre.jpg" class="svc-thumb" alt="單色漸層" onerror="this.style.display='none'">
         <div style="flex:1;">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
             <span style="font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:400;color:#2C2824;">單色／漸層</span>
-            <span class="price-tag">$600</span>
+            <span class="price-tag">$1,600</span>
           </div>
           <p style="font-size:11px;color:#9A8F84;line-height:1.6;">含基礎保養・可跳色／鏡面／貓眼</p>
         </div>
@@ -125,35 +125,35 @@
         <div style="flex:1;">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
             <span style="font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:400;color:#2C2824;">鏡面／貓眼／法式美甲</span>
-            <span class="price-tag">$800起</span>
+            <span class="price-tag">$1,700起</span>
           </div>
           <p style="font-size:11px;color:#9A8F84;line-height:1.6;">含基礎保養・約 2 小時</p>
           <div class="sub-option" id="subFrench" style="display:none;">
-            <div class="sub-btn" onclick="selectSub(event,'無底色',800)">無底色 $800</div>
-            <div class="sub-btn" onclick="selectSub(event,'有底色',900)">有底色 $900</div>
+            <div class="sub-btn" onclick="selectSub(event,'無底色',1700)">無底色 $1,700</div>
+            <div class="sub-btn" onclick="selectSub(event,'有底色',1900)">有底色 $1,900</div>
           </div>
         </div>
         <div class="svc-radio"></div>
       </div>
 
-      <div class="svc-card" onclick="selectService(this,'造型款設計',1100,null)">
+      <div class="svc-card" onclick="selectService(this,'造型款設計',1400,null)">
         <img src="design.jpg" class="svc-thumb" alt="造型款設計" onerror="this.style.display='none'">
         <div style="flex:1;">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
             <span style="font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:400;color:#2C2824;">造型款設計</span>
-            <span class="price-tag">$1,100起</span>
+            <span class="price-tag">$1,400起</span>
           </div>
           <p style="font-size:11px;color:#9A8F84;line-height:1.6;">含基礎保養，依款式計價，不含延甲・飾品</p>
         </div>
         <div class="svc-radio"></div>
       </div>
 
-      <div class="svc-card" onclick="selectService(this,'傳圖客製設計',1500,null)">
+      <div class="svc-card" onclick="selectService(this,'傳圖客製設計',2000,null)">
         <img src="care.jpg" class="svc-thumb" alt="傳圖客製設計" onerror="this.style.display='none'">
         <div style="flex:1;">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
             <span style="font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:400;color:#2C2824;">傳圖客製設計</span>
-            <span class="price-tag">$1,500起</span>
+            <span class="price-tag">$2,000起</span>
           </div>
           <p style="font-size:11px;color:#9A8F84;line-height:1.6;">依圖報價，延甲・飾品另計，最多三款為限</p>
         </div>
@@ -177,9 +177,9 @@
           <div><p style="font-size:13px;color:#2C2824;">調色</p></div>
           <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">+$100</span><div class="addon-check"></div></div>
         </div>
-        <div class="addon-card" onclick="toggleAddon(this,'延甲（每指）',100)">
-          <div><p style="font-size:13px;color:#2C2824;">延甲</p><p style="font-size:11px;color:#9A8F84;">$100/指，最多3指</p></div>
-          <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">+$100起</span><div class="addon-check"></div></div>
+        <div class="addon-card" onclick="toggleAddon(this,'延甲（每指）',150)">
+          <div><p style="font-size:13px;color:#2C2824;">延甲</p><p style="font-size:11px;color:#9A8F84;">$150/指，最多兩指</p></div>
+          <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">+$150起</span><div class="addon-check"></div></div>
         </div>
         <div class="addon-card" onclick="toggleAddon(this,'上翹甲/甲型彎曲',200)">
           <div><p style="font-size:13px;color:#2C2824;">上翹甲・甲型彎曲</p></div>
@@ -285,7 +285,7 @@
       </div>
       <div style="background:#F9F8F6;border-radius:12px;padding:16px;border:1px solid rgba(212,203,192,.5);margin-bottom:16px;">
         <p style="font-size:11px;font-weight:500;color:#4A3F35;margin-bottom:10px;">📌 請注意</p>
-        <p style="font-size:11px;color:#6B5F54;line-height:1.9;">・請<strong>準時到即可，勿提早到</strong><br/>・預約保留 <strong>15 分鐘</strong>，逾時視同取消<br/>・如需更改請提前 <strong>兩天</strong> 告知<br/>・老闆將透過 LINE 與您確認預約及地址<br/>・<strong>截圖保存此頁面</strong>作為預約憑證 📱</p>
+        <p style="font-size:11px;color:#6B5F54;line-height:1.9;">・請<strong>準時到即可，勿提早到</strong><br/>・預約保留 <strong>15 分鐘</strong>，逾時視同取消<br/>・如需更改請提前 <strong>兩天</strong> 告知<br/>・老闆將透過 LINE 與您確認預約<br/>・<strong>截圖保存此頁面</strong>作為預約憑證 📱</p>
       <div style="margin-top:10px;background:linear-gradient(135deg,#FDF6F0,#F9EDE3);border-radius:8px;padding:12px 14px;border:1px solid rgba(180,162,144,.3);">
         <p style="font-size:11px;font-weight:500;color:#4A3F35;margin-bottom:6px;">📸 請傳送指甲照片</p>
         <p style="font-size:11px;color:#6B5F54;line-height:1.8;">請在官方 LINE 聊天室傳送您<strong>目前指甲的清晰照片</strong><br/>（無論素甲或有做指甲皆需上傳）</p>
@@ -479,46 +479,50 @@ async function submitBooking(){
     note:document.getElementById('f_note').value.trim(),source:'Shizuku.nails 雫 官網預約系統',
     timestamp:new Date().toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})
   };
+  // 用 text/plain 送出（不觸發 CORS 預檢），才能讀到 Apps Script 的回應
+  let result=null;
   try{
-    await fetch(GAS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-    document.getElementById('conf_date').textContent=state.selDate||'—';
-    document.getElementById('conf_time').textContent=state.selTime||'—';
-    document.getElementById('conf_service').textContent=sl;
-    document.getElementById('conf_name').textContent=document.getElementById('f_name').value.trim();
-    document.getElementById('conf_total').textContent='$'+state.totalPrice.toLocaleString()+' 起';
-    // 把預約資料存到 sessionStorage，供 Webhook 推播時使用
-    sessionStorage.setItem('bf_booking', JSON.stringify({
-      date: state.selDate,
-      time: state.selTime,
-      service: sl,
-      addons: state.addons.map(a=>a.name).join('、'),
-      name: document.getElementById('f_name').value.trim(),
-      lineId: document.getElementById('f_line').value.trim(),
-      total: state.totalPrice
-    }));
-    // 從 GAS 回傳取得預約碼（no-cors 模式拿不到，改用備用方案）
-    // 用日期+時間+亂數在前端也產生一個預約碼
-    const dateCode = (state.selDate||'').replace(/\//g,'');
-    const rand = Math.floor(1000 + Math.random() * 9000);
-    const bookingCode = 'BF' + dateCode + rand;
-
-    // 更新按鈕連結帶入預約碼
-    const lineBtn = document.getElementById('lineConfirmBtn');
-    if (lineBtn) {
-      lineBtn.href = 'https://line.me/R/oaMessage/@949fqzap/?' + encodeURIComponent('預約確認 ' + bookingCode);
-    }
-    // 顯示預約碼
-    const codeEl = document.getElementById('bookingCodeDisplay');
-    if (codeEl) codeEl.textContent = bookingCode;
-
-    document.querySelector('#step4 .sec-title').style.display='none';
-    document.querySelector('#step4 > div:first-of-type').style.display='none';
-    document.getElementById('successBox').style.display='block';
-    document.getElementById('bottomBar').style.display='none';
+    const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+    result=await r.json();
   }catch(e){
-    showToast('⚠ 送出失敗，請透過 LINE 聯絡我們',4000);
+    // 連線中斷或讀不到回應：預約可能已送出，不能顯示成功也不要讓客人重送
+    showToast('⚠ 無法確認是否預約成功，請勿重複送出，請透過 LINE @949fqzap 聯絡我們',8000);
     btn.textContent='確認送出';btn.disabled=false;
+    return;
   }
+
+  if(!result||!result.success){
+    const msg=(result&&result.message)||'預約失敗';
+    if(/已被預約|暫停/.test(msg)){
+      // 時段剛被別人訂走：重新載入時段，回到選時段步驟
+      showToast('⚠ '+msg+'，請重新選擇時段',5000);
+      state.selTime=null;state.selSlotRow=null;state.step=2;updateStepUI();window.scrollTo(0,0);
+      await loadSlots();
+    }else{
+      showToast('⚠ '+msg+'，請稍後再試或透過 LINE 聯絡我們',5000);
+    }
+    btn.textContent='確認送出';btn.disabled=false;
+    return;
+  }
+
+  const bookingCode=result.bookingCode||'';
+  document.getElementById('conf_date').textContent=state.selDate||'—';
+  document.getElementById('conf_time').textContent=state.selTime||'—';
+  document.getElementById('conf_service').textContent=sl;
+  document.getElementById('conf_name').textContent=document.getElementById('f_name').value.trim();
+  document.getElementById('conf_total').textContent='$'+state.totalPrice.toLocaleString()+' 起';
+
+  // 預約碼由伺服器產生，與試算表一致，客人傳到 LINE 才查得到
+  const lineBtn=document.getElementById('lineConfirmBtn');
+  if(lineBtn)lineBtn.href='https://line.me/R/oaMessage/@949fqzap/?'+encodeURIComponent(bookingCode?'預約確認 '+bookingCode:'預約確認');
+  const codeEl=document.getElementById('bookingCodeDisplay');
+  if(codeEl)codeEl.textContent=bookingCode||'（請直接傳送「預約確認」）';
+
+  document.querySelector('#step4 .sec-title').style.display='none';
+  document.querySelector('#step4 > div:first-of-type').style.display='none';
+  document.getElementById('successBox').style.display='block';
+  document.getElementById('bottomBar').style.display='none';
+  window.scrollTo(0,0);
 }
 
 updateStepUI();
