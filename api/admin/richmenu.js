@@ -27,8 +27,11 @@ export default async function handler(req) {
   const password = process.env.ADMIN_PASSWORD || '';
   const token = process.env.LINE_CHANNEL_ACCESS_TOKEN || '';
 
+  if (!password) {
+    return json({ error: '尚未設定後台密碼（ADMIN_PASSWORD）' }, 503);
+  }
   if (password.length < 10) {
-    return json({ error: '尚未設定後台密碼（ADMIN_PASSWORD，至少 10 個字元）' }, 503);
+    return json({ error: `後台密碼太短（目前 ${password.length} 個字元，至少需要 10 個）` }, 503);
   }
   if (!(await safeEqual(req.headers.get('x-admin-password') || '', password))) {
     await new Promise((r) => setTimeout(r, 600)); // 拖慢暴力猜密碼
