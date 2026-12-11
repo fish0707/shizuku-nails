@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>LINE 圖文選單管理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#F2EDE7; --card:#FBFAF8; --ink:#2C2824; --ink-2:#4A3F35; --muted:#9A8F84;
+    --line:#E2D9CE; --accent:#6B5F54; --brand:#4A3F35; --ok:#3F7A4F; --err:#A2453B;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Noto Sans TC",system-ui,sans-serif}
+  .wrap{max-width:960px;margin:0 auto;padding:24px 16px 80px}
+  h1{font:400 26px/1.2 "Cormorant Garamond",serif;letter-spacing:.06em;margin:0 0 4px;color:var(--accent)}
+  h1 small{display:block;font:500 13px "Noto Sans TC",sans-serif;letter-spacing:.1em;color:var(--muted);margin-top:6px}
+  h2{font-size:13px;letter-spacing:.18em;color:var(--accent);margin:0 0 12px;font-weight:500}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+  .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+  @media (max-width:820px){.grid{grid-template-columns:1fr}}
+  label.f{display:block;font-size:12px;color:var(--ink-2);margin:10px 0 4px}
+  input[type=text],input[type=password],input[type=url],select,textarea{
+    width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#fff;
+    font:inherit;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:2px solid #CDBFAF;border-color:#CDBFAF}
+  .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .row > *{flex:1}
+  button{font:inherit;cursor:pointer;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink-2);padding:9px 16px}
+  button.primary{background:var(--brand);border-color:var(--brand);color:#fff;letter-spacing:.12em}
+  button.primary:disabled{opacity:.5;cursor:not-allowed}
+  button.ghost{background:transparent}
+  .layouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+  .layout{padding:8px;border-radius:10px;border:1px solid var(--line);background:#fff;text-align:center;font-size:11px;color:var(--muted)}
+  .layout[aria-pressed=true]{border-color:var(--brand);outline:1px solid var(--brand);color:var(--ink)}
+  .layout svg{display:block;width:100%;height:auto;margin-bottom:4px}
+  .preview{position:relative;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#ddd}
+  .preview canvas{display:block;width:100%;height:auto}
+  .hit{position:absolute;border:0;background:transparent;border-radius:0;padding:0}
+  .hit:hover{background:rgba(255,255,255,.12)}
+  .hit[aria-current=true]{box-shadow:inset 0 0 0 4px #E8B04B}
+  .hit span{position:absolute;top:6px;left:6px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;border-radius:6px;padding:1px 6px}
+  .chatbar{display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;border:1px solid var(--line);border-top:0;
+    border-radius:0 0 10px 10px;margin-top:-1px;padding:8px;font-size:13px;color:#555}
+  .tabs{display:flex;gap:6px;margin-bottom:6px}
+  .tabs button{padding:6px 12px;font-size:12px}
+  .tabs button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+  .presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .presets button{padding:4px 10px;font-size:12px}
+  .hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+  .msg{border-radius:10px;padding:10px 12px;margin-top:12px;font-size:13px;white-space:pre-line}
+  .msg.ok{background:#E7F1EA;color:var(--ok)} .msg.err{background:#F6E5E2;color:var(--err)} .msg.info{background:#EFEAE3;color:var(--ink-2)}
+  .colors{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .colors label{font-size:12px;color:var(--ink-2)}
+  .colors input{width:100%;height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:2px}
+  .current img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+  .login{max-width:380px;margin:12vh auto 0}
+  .hidden{display:none !important}
+  .sticky{position:sticky;top:12px}
+  .switch{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:10px}
+  ul.steps{margin:8px 0 0;padding-left:1.2em;font-size:13px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 登入 -->
+  <section id="login" class="login card">
+    <h1>LINE 圖文選單<small>後台管理 · 請輸入密碼</small></h1>
+    <form id="loginForm">
+      <label class="f" for="pw">後台密碼</label>
+      <input id="pw" type="password" autocomplete="current-password" required />
+      <div style="margin-top:14px"><button class="primary" type="submit" style="width:100%">登入</button></div>
+    </form>
+    <div id="loginMsg"></div>
+  </section>
+
+  <!-- 編輯器 -->
+  <main id="app" class="hidden">
+    <div class="row" style="align-items:flex-end">
+      <h1 style="flex:3">LINE 圖文選單<small>設計完成後按「發布」，官方 LINE 會立即更新</small></h1>
+      <div style="flex:0 0 auto"><button class="ghost" id="logout" type="button">登出</button></div>
+    </div>
+
+    <div class="card current" id="currentCard">
+      <h2>目前線上的選單</h2>
+      <div id="currentBody" class="hint">讀取中…</div>
+    </div>
+
+    <div class="grid">
+      <!-- 左：預覽 -->
+      <div class="sticky">
+        <div class="card">
+          <h2>預覽 <span class="hint" style="letter-spacing:0">（點格子可編輯）</span></h2>
+          <div class="preview" id="preview"><canvas id="cv" width="2500" height="1686"></canvas></div>
+          <div class="chatbar"><span id="barPreview">選單</span> ▾</div>
+          <div style="margin-top:14px">
+            <button class="primary" id="publish" type="button" style="width:100%">發布到官方 LINE</button>
+          </div>
+          <div id="pubMsg"></div>
+        </div>
+      </div>
+
+      <!-- 右：設定 -->
+      <div>
+        <div class="card">
+          <h2>版型</h2>
+          <div class="layouts" id="layouts"></div>
+        </div>
+
+        <div class="card">
+          <h2>外觀</h2>
+          <div class="tabs" role="group" aria-label="圖片來源">
+            <button type="button" data-mode="auto" aria-pressed="true">自動產生</button>
+            <button type="button" data-mode="upload" aria-pressed="false">上傳自己的圖片</button>
+          </div>
+          <div id="autoOpts">
+            <div class="colors">
+              <label>背景色<input type="color" id="cBg" /></label>
+              <label>文字色<input type="color" id="cFg" /></label>
+              <label>分隔線<input type="color" id="cAc" /></label>
+            </div>
+            <label class="f" for="font">中文字體</label>
+            <select id="font">
+              <option value="serif">明體（優雅）</option>
+              <option value="sans">黑體（清楚）</option>
+            </select>
+          </div>
+          <div id="uploadOpts" class="hidden">
+            <label class="f" for="file">選擇圖片（JPG / PNG）</label>
+            <input id="file" type="file" accept="image/jpeg,image/png" />
+            <p class="hint" id="sizeHint">建議尺寸 2500 × 1686 px。尺寸不同會自動裁切置中。</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 id="cellTitle">第 1 格</h2>
+          <label class="f" for="cLabel">標題（顯示在圖上，最多 20 字）</label>
+          <input id="cLabel" type="text" maxlength="20" />
+          <label class="f" for="cSub">英文小字（可留空）</label>
+          <input id="cSub" type="text" maxlength="14" />
+          <label class="f" for="cType">點擊後</label>
+          <select id="cType">
+            <option value="uri">開啟網址</option>
+            <option value="message">幫客人傳送一段文字</option>
+          </select>
+          <label class="f" for="cValue" id="cValueLabel">網址</label>
+          <input id="cValue" type="text" />
+          <div class="presets" id="presets"></div>
+        </div>
+
+        <div class="card">
+          <h2>選單列</h2>
+          <label class="f" for="bar">聊天室下方的選單文字（最多 14 字）</label>
+          <input id="bar" type="text" maxlength="14" />
+          <label class="switch"><input type="checkbox" id="selected" /> 打開聊天室時自動展開選單</label>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ===== 店家設定：換店家時只改這裡 ===== */
+  const SITE = location.origin;
+  const PRESETS = [
+    { label: '線上預約', sub: 'BOOKING', uri: SITE + '/notice.html' },
+    { label: '服務價目', sub: 'MENU',    uri: SITE + '/#services' },
+    { label: '作品集',   sub: 'GALLERY', uri: 'https://www.instagram.com/__shizuku.nails' },
+    { label: '交通資訊', sub: 'ACCESS',  uri: SITE + '/#access' },
+    { label: '預約須知', sub: 'NOTICE',  uri: SITE + '/#notice' },
+    { label: '常見問題', sub: 'FAQ',     uri: SITE + '/#faq' },
+    { label: '官網首頁', sub: 'HOME',    uri: SITE + '/' },
+  ];
+  const DEFAULT_COLORS = { bg: '#F2EDE7', fg: '#4A3F35', ac: '#C9BBAA' };
+
+  /* ===== 版型（LINE 尺寸 2500 寬） ===== */
+  const W = 2500, H_L = 1686, H_C = 843;
+  const cols3 = [[0, 833], [833, 834], [1667, 833]];
+  const LAYOUTS = {
+    L6: { name: '大 · 6 格', h: H_L, cells: [0, 843].flatMap(y => cols3.map(([x, w]) => [x, y, w, 843])) },
+    L4: { name: '大 · 4 格', h: H_L, cells: [[0,0,1250,843],[1250,0,1250,843],[0,843,1250,843],[1250,843,1250,843]] },
+    L3: { name: '大 · 1+2', h: H_L, cells: [[0,0,2500,843],[0,843,1250,843],[1250,843,1250,843]] },
+    L3B:{ name: '大 · 左1右2', h: H_L, cells: [[0,0,1250,1686],[1250,0,1250,843],[1250,843,1250,843]] },
+    L2: { name: '大 · 2 格', h: H_L, cells: [[0,0,1250,1686],[1250,0,1250,1686]] },
+    C3: { name: '小 · 3 格', h: H_C, cells: cols3.map(([x, w]) => [x, 0, w, 843]) },
+    C2: { name: '小 · 2 格', h: H_C, cells: [[0,0,1250,843],[1250,0,1250,843]] },
+    C1: { name: '小 · 1 格', h: H_C, cells: [[0,0,2500,843]] },
+  };
+
+  /* ===== 狀態 ===== */
+  const state = {
+    layout: 'L6',
+    mode: 'auto',
+    colors: { ...DEFAULT_COLORS },
+    font: 'serif',
+    chatBarText: '選單',
+    selected: true,
+    cells: PRESETS.slice(0, 6).map(p => ({ label: p.label, sub: p.sub, type: 'uri', value: p.uri })),
+    active: 0,
+    uploaded: null, // HTMLImageElement
+  };
+
+  const $ = id => document.getElementById(id);
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  let password = '';
+
+  /* ===== 小工具 ===== */
+  const store = {
+    get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { sessionStorage.setItem(k, v); } catch {} },
+    del(k) { try { sessionStorage.removeItem(k); } catch {} },
+  };
+  function show(el, type, text) { el.innerHTML = ''; if (!text) return; const d = document.createElement('div'); d.className = 'msg ' + type; d.textContent = text; el.appendChild(d); }
+  async function api(method, body) {
+    const res = await fetch('/api/admin/richmenu', {
+      method,
+      headers: { 'x-admin-password': password, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    let data = {};
+    try { data = await res.json(); } catch {}
+    if (!res.ok) { const e = new Error(data.error || ('錯誤 ' + res.status)); e.status = res.status; e.detail = data.detail; throw e; }
+    return data;
+  }
+  const len = s => [...(s || '')].length;
+
+  /* ===== 登入 ===== */
+  $('loginForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    password = $('pw').value;
+    await enter();
+  });
+  $('logout').addEventListener('click', () => { store.del('rm_pw'); location.reload(); });
+
+  async function enter() {
+    show($('loginMsg'), 'info', '確認中…');
+    try {
+      const data = await api('GET');
+      store.set('rm_pw', password);
+      $('login').classList.add('hidden');
+      $('app').classList.remove('hidden');
+      renderCurrent(data.current);
+      if (data.current && data.current.createdByAdmin) restoreFrom(data.current.richMenu);
+      buildUI();
+    } catch (err) {
+      store.del('rm_pw');
+      $('login').classList.remove('hidden');
+      $('app').classList.add('hidden');
+      let text = err.message;
+      if (err.status === 503) text += '\n\n請到 Vercel 專案 → Settings → Environment Variables 設定後，重新部署一次。';
+      show($('loginMsg'), 'err', text);
+    }
+  }
+
+  /* ===== 目前線上選單 ===== */
+  function renderCurrent(cur) {
+    const box = $('currentBody');
+    box.innerHTML = '';
+    if (!cur) { box.textContent = '目前沒有透過 API 設定的預設選單（LINE 後台設定的選單不會顯示在這裡）。'; return; }
+    if (cur.image) { const img = new Image(); img.src = cur.image; img.alt = '目前線上的圖文選單'; box.appendChild(img); }
+    const p = document.createElement('p');
+    p.className = 'hint';
+    const m = cur.richMenu;
+    p.textContent = `選單列文字「${m.chatBarText}」· ${m.areas.length} 個按鈕` +
+      (cur.createdByAdmin ? ' · 已載入到下方編輯器' : ' · 這個選單不是由本後台建立，發布後會被取代');
+    box.appendChild(p);
+  }
+
+  function restoreFrom(menu) {
+    let meta = {};
+    try { meta = JSON.parse(menu.name.slice(menu.name.indexOf('|') + 1)); } catch {}
+    const key = Object.keys(LAYOUTS).find(k => {
+      const L = LAYOUTS[k];
+      return L.h === menu.size.height && L.cells.length === menu.areas.length &&
+        L.cells.every((c, i) => { const b = menu.areas[i].bounds; return b.x === c[0] && b.y === c[1] && b.width === c[2] && b.height === c[3]; });
+    });
+    if (!key) return;
+    state.layout = key;
+    if (meta.c) state.colors = { bg: meta.c[0], fg: meta.c[1], ac: meta.c[2] };
+    if (meta.f) state.font = meta.f;
+    state.chatBarText = menu.chatBarText;
+    state.selected = !!menu.selected;
+    state.cells = menu.areas.map((a, i) => ({
+      label: a.action.label || '',
+      sub: (meta.s && meta.s[i]) || '',
+      type: a.action.type === 'message' ? 'message' : 'uri',
+      value: a.action.type === 'message' ? a.action.text : a.action.uri,
+    }));
+  }
+
+  /* ===== UI ===== */
+  function buildUI() {
+    // 版型按鈕
+    const wrap = $('layouts');
+    wrap.innerHTML = '';
+    for (const [key, L] of Object.entries(LAYOUTS)) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'layout'; b.dataset.key = key;
+      const vbH = L.h / 25;
+      b.innerHTML = `<svg viewBox="0 0 100 ${vbH}">${L.cells.map(([x, y, w, h]) =>
+        `<rect x="${x/25+1}" y="${y/25+1}" width="${w/25-2}" height="${h/25-2}" rx="2" fill="#E9E1D7"/>`).join('')}</svg>${L.name}`;
+      b.addEventListener('click', () => setLayout(key));
+      wrap.appendChild(b);
+    }
+    // 外觀
+    document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+    for (const [id, k] of [['cBg', 'bg'], ['cFg', 'fg'], ['cAc', 'ac']]) {
+      $(id).value = state.colors[k];
+      $(id).addEventListener('input', e => { state.colors[k] = e.target.value; draw(); });
+    }
+    $('font').value = state.font;
+    $('font').addEventListener('change', e => { state.font = e.target.value; draw(); });
+    $('file').addEventListener('change', onFile);
+    // 格子
+    $('cLabel').addEventListener('input', e => { cell().label = e.target.value; draw(); });
+    $('cSub').addEventListener('input', e => { cell().sub = e.target.value; draw(); });
+    $('cType').addEventListener('change', e => { cell().type = e.target.value; cell().value = ''; syncCell(); });
+    $('cValue').addEventListener('input', e => { cell().value = e.target.value; });
+    // 選單列
+    $('bar').value = state.chatBarText;
+    $('bar').addEventListener('input', e => { state.chatBarText = e.target.value; $('barPreview').textContent = e.target.value || '選單'; });
+    $('selected').checked = state.selected;
+    $('selected').addEventListener('change', e => { state.selected = e.target.checked; });
+    $('barPreview').textContent = state.chatBarText;
+    $('publish').addEventListener('click', publish);
+
+    setLayout(state.layout);
+  }
+
+  const cell = () => state.cells[state.active];
+
+  function setLayout(key) {
+    state.layout = key;
+    const L = LAYOUTS[key];
+    // 格數變動時補上預設內容
+    while (state.cells.length < L.cells.length) {
+      const p = PRESETS[state.cells.length % PRESETS.length];
+      state.cells.push({ label: p.label, sub: p.sub, type: 'uri', value: p.uri });
+    }
+    // 多出來的格子保留在陣列裡，切回大版型時內容還在；發布只取前 N 格
+    state.active = Math.min(state.active, L.cells.length - 1);
+    document.querySelectorAll('.layout').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.key === key)));
+    cv.height = L.h;
+    $('sizeHint').textContent = `建議尺寸 2500 × ${L.h} px。尺寸不同會自動裁切置中。`;
+    buildHits();
+    syncCell();
+    draw();
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    $('autoOpts').classList.toggle('hidden', mode !== 'auto');
+    $('uploadOpts').classList.toggle('hidden', mode !== 'upload');
+    draw();
+  }
+
+  function buildHits() {
+    const pv = $('preview');
+    pv.querySelectorAll('.hit').forEach(n => n.remove());
+    const L = LAYOUTS[state.layout];
+    L.cells.forEach(([x, y, w, h], i) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'hit';
+      b.style.cssText = `left:${x/W*100}%;top:${y/L.h*100}%;width:${w/W*100}%;height:${h/L.h*100}%`;
+      b.innerHTML = `<span>${i + 1}</span>`;
+      b.setAttribute('aria-label', `編輯第 ${i + 1} 格`);
+      b.addEventListener('click', () => { state.active = i; syncCell(); });
+      pv.appendChild(b);
+    });
+  }
+
+  function syncCell() {
+    const c = cell();
+    $('cellTitle').textContent = `第 ${state.active + 1} 格`;
+    $('cLabel').value = c.label;
+    $('cSub').value = c.sub;
+    $('cType').value = c.type;
+    $('cValue').value = c.value;
+    $('cValueLabel').textContent = c.type === 'uri' ? '網址' : '要傳送的文字';
+    $('cValue').placeholder = c.type === 'uri' ? 'https://…' : '例如：我想預約';
+    document.querySelectorAll('.hit').forEach((b, i) => b.setAttribute('aria-current', String(i === state.active)));
+    // 快速套用
+    const box = $('presets');
+    box.innerHTML = '';
+    if (c.type !== 'uri') return;
+    PRESETS.forEach(p => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = p.label;
+      b.addEventListener('click', () => { Object.assign(c, { label: p.label, sub: p.sub, value: p.uri }); syncCell(); draw(); });
+      box.appendChild(b);
+    });
+  }
+
+  function onFile(e) {
+    const f = e.target.files[0];
+    if (!f) return;
+    const img = new Image();
+    img.onload = () => { state.uploaded = img; draw(); };
+    img.onerror = () => show($('pubMsg'), 'err', '圖片讀取失敗，請換一張 JPG 或 PNG。');
+    img.src = URL.createObjectURL(f);
+  }
+
+  /* ===== 繪製 ===== */
+  const FONT = { serif: '"Noto Serif TC", serif', sans: '"Noto Sans TC", sans-serif' };
+  async function ensureFonts() {
+    // 中文字型依字元分片下載，每次都載入目前用到的字（已載入的會立即完成）
+    const text = state.cells.map(c => c.label).join('') + '請選擇圖片';
+    const subs = state.cells.map(c => (c.sub || '').toUpperCase()).join('') + 'A';
+    await Promise.all([
+      document.fonts.load(`500 100px ${FONT[state.font]}`, text),
+      document.fonts.load(`italic 400 100px "Cormorant Garamond"`, subs),
+    ]).catch(() => {});
+  }
+
+  async function draw() {
+    await ensureFonts();
+    const L = LAYOUTS[state.layout];
+    const H = L.h;
+    ctx.clearRect(0, 0, W, H);
+
+    if (state.mode === 'upload') {
+      ctx.fillStyle = '#E9E1D7'; ctx.fillRect(0, 0, W, H);
+      if (state.uploaded) {
+        const img = state.uploaded;
+        const s = Math.max(W / img.naturalWidth, H / img.naturalHeight);
+        const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
+        ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      } else {
+        ctx.fillStyle = '#9A8F84'; ctx.font = `500 70px ${FONT.sans}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('請選擇圖片', W / 2, H / 2);
+      }
+      return;
+    }
+
+    const { bg, fg, ac } = state.colors;
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    // 分隔線
+    ctx.strokeStyle = ac; ctx.lineWidth = 4;
+    L.cells.forEach(([x, y, w, h]) => {
+      ctx.beginPath();
+      if (x + w < W) { ctx.moveTo(x + w, y + h * 0.18); ctx.lineTo(x + w, y + h * 0.82); }
+      if (y + h < H) { ctx.moveTo(x + w * 0.12, y + h); ctx.lineTo(x + w * 0.88, y + h); }
+      ctx.stroke();
+    });
+
+    // 文字
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = fg;
+    L.cells.forEach(([x, y, w, h], i) => {
+      const c = state.cells[i] || {};
+      const label = (c.label || '').trim();
+      const sub = (c.sub || '').trim().toUpperCase();
+      const base = Math.min(843, h);
+      let size = Math.min(base * 0.17, (w * 0.7) / Math.max(len(label), 1));
+      const cx = x + w / 2, cy = y + h / 2;
+      const gap = sub ? size * 0.7 : 0;
+
+      if (label) {
+        ctx.font = `500 ${size}px ${FONT[state.font]}`;
+        if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.round(size * 0.12)}px`;
+        ctx.fillText(label, cx + (('letterSpacing' in ctx) ? size * 0.06 : 0), cy - gap * 0.45);
+      }
+      if (sub) {
+        const s2 = Math.min(size * 0.5, (w * 0.7) / Math.max(sub.length, 1) * 1.6);
+        ctx.font = `italic 400 ${s2}px "Cormorant Garamond", serif`;
+        if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.round(s2 * 0.25)}px`;
+        ctx.globalAlpha = 0.7;
+        ctx.fillText(sub, cx + (('letterSpacing' in ctx) ? s2 * 0.125 : 0), cy + (label ? size * 0.55 + gap * 0.2 : 0));
+        ctx.globalAlpha = 1;
+      }
+      if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+    });
+  }
+
+  function exportImage() {
+    // LINE 上限 1 MB：逐步降低 JPEG 品質直到符合
+    for (const q of [0.92, 0.85, 0.78, 0.7, 0.6, 0.5]) {
+      const url = cv.toDataURL('image/jpeg', q);
+      const bytes = Math.floor((url.length - url.indexOf(',') - 1) * 3 / 4);
+      if (bytes <= 1024 * 1024 - 2048) return url;
+    }
+    return null;
+  }
+
+  /* ===== 發布 ===== */
+  function collect() {
+    const L = LAYOUTS[state.layout];
+    const errors = [];
+    if (!state.chatBarText.trim()) errors.push('選單列文字必填');
+    if (state.mode === 'upload' && !state.uploaded) errors.push('請先選擇圖片');
+    const areas = L.cells.map(([x, y, w, h], i) => {
+      const c = state.cells[i];
+      const n = i + 1;
+      const v = (c.value || '').trim();
+      const action = c.type === 'uri' ? { type: 'uri', uri: v } : { type: 'message', text: v };
+      if (c.label.trim()) action.label = c.label.trim().slice(0, 20);
+      if (!v) errors.push(`第 ${n} 格還沒填${c.type === 'uri' ? '網址' : '文字'}`);
+      else if (c.type === 'uri' && !/^(https?:\/\/|line:\/\/|tel:)/i.test(v)) errors.push(`第 ${n} 格網址需以 https:// 開頭`);
+      return { bounds: { x, y, width: w, height: h }, action };
+    });
+    const meta = JSON.stringify({ v: 1, c: [state.colors.bg, state.colors.fg, state.colors.ac], f: state.font,
+      s: state.cells.slice(0, L.cells.length).map(c => (c.sub || '').slice(0, 14)) });
+    return {
+      errors,
+      richMenu: { size: { width: W, height: L.h }, selected: state.selected, name: meta, chatBarText: state.chatBarText.trim(), areas },
+    };
+  }
+
+  async function publish() {
+    const out = $('pubMsg');
+    const { errors, richMenu } = collect();
+    if (errors.length) { show(out, 'err', errors.join('\n')); return; }
+    if (!confirm('確定要發布嗎？\n所有官方 LINE 好友的圖文選單會立即更換成這個版本。')) return;
+
+    await draw();
+    const image = exportImage();
+    if (!image) { show(out, 'err', '圖片太大（超過 1 MB），請換一張較單純的圖片。'); return; }
+
+    const btn = $('publish');
+    btn.disabled = true; btn.textContent = '發布中…';
+    show(out, 'info', '正在上傳到 LINE…');
+    try {
+      const res = await api('POST', { richMenu, image });
+      show(out, 'ok', '✓ 已發布！打開官方 LINE 聊天室就能看到新選單。\n（若沒有立即更新，請關閉聊天室再重新打開）');
+      const cur = await api('GET').catch(() => null);
+      if (cur) renderCurrent(cur.current);
+    } catch (err) {
+      let text = '發布失敗：' + err.message;
+      if (err.status === 401) { text = '登入已失效，請重新登入。'; store.del('rm_pw'); }
+      if (Array.isArray(err.detail) && err.detail.length) text += '\n' + err.detail.map(d => `${d.property || ''} ${d.message || ''}`).join('\n');
+      show(out, 'err', text);
+    } finally {
+      btn.disabled = false; btn.textContent = '發布到官方 LINE';
+    }
+  }
+
+  /* ===== 啟動 ===== */
+  const saved = store.get('rm_pw');
+  if (saved) { password = saved; enter(); }
+})();
+</script>
+</body>
+</html>
