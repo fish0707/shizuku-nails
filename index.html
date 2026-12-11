@@ -44,7 +44,7 @@
     "url": "https://shizuku-nails.vercel.app/",
     "image": "https://shizuku-nails.vercel.app/og-cover.jpg",
     "logo": "https://shizuku-nails.vercel.app/logo.png",
-    "priceRange": "$1400–$2000",
+    "priceRange": "${{n:min}}–${{n:max}}",
     "currenciesAccepted": "TWD",
     "paymentAccepted": "Cash, LINE Pay, Transfer",
     "address": { "@type": "PostalAddress", "streetAddress": "四維街50號", "addressLocality": "西區", "addressRegion": "台中市", "addressCountry": "TW" },
@@ -69,11 +69,11 @@
     "hasOfferCatalog": {
       "@type": "OfferCatalog", "name": "美甲服務項目",
       "itemListElement": [
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "單色漸層", "description": "含基礎保養，可跳色、鏡面、貓眼，細膩工藝呈現柔焦質感" }, "price": "1600", "priceCurrency": "TWD" },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "法式美甲（無底色）", "description": "含基礎保養，鏡面、貓眼、法式三種風格，純淨俐落" }, "price": "1700", "priceCurrency": "TWD" },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "法式美甲（有底色）", "description": "含基礎保養，底色層次豐富的法式美甲" }, "price": "1900", "priceCurrency": "TWD" },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "造型款設計", "description": "含基礎保養，依款式計價，不含延甲飾品" }, "price": "1400", "priceCurrency": "TWD" },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "傳圖客製設計", "description": "依圖報價，延甲飾品另計，最多三款為限" }, "price": "2000", "priceCurrency": "TWD" }
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "單色漸層", "description": "含基礎保養，可跳色、鏡面、貓眼，細膩工藝呈現柔焦質感" }, "price": "{{n:single}}", "priceCurrency": "TWD" },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "法式美甲（無底色）", "description": "含基礎保養，鏡面、貓眼、法式三種風格，純淨俐落" }, "price": "{{n:frenchPlain}}", "priceCurrency": "TWD" },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "法式美甲（有底色）", "description": "含基礎保養，底色層次豐富的法式美甲" }, "price": "{{n:frenchColor}}", "priceCurrency": "TWD" },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "造型款設計", "description": "含基礎保養，依款式計價，不含延甲飾品" }, "price": "{{n:design}}", "priceCurrency": "TWD" },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "傳圖客製設計", "description": "依圖報價，延甲飾品另計，最多三款為限" }, "price": "{{n:custom}}", "priceCurrency": "TWD" }
       ]
     }
   }
@@ -123,7 +123,7 @@
         "name": "Shizuku.nails 美甲費用是多少？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "單色漸層 $1,600，法式美甲（無底色）$1,700，法式美甲（有底色）$1,900，造型款設計 $1,400 起，傳圖客製設計 $2,000 起，所有項目皆含基礎保養。卸甲與延甲等附加服務另計。"
+          "text": "單色漸層 ${{p:single}}，法式美甲（無底色）${{p:frenchPlain}}，法式美甲（有底色）${{p:frenchColor}}，造型款設計 ${{p:design}} 起，傳圖客製設計 ${{p:custom}} 起，所有項目皆含基礎保養。卸甲與延甲等附加服務另計。"
         }
       },
       {
@@ -139,7 +139,7 @@
         "name": "台中法式美甲推薦哪家？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Shizuku.nails 雫 是台中專業法式美甲工作室，位於西區勤美商圈附近，提供鏡面法式、貓眼法式等多種法式美甲款式，法式美甲（無底色）$1,700 起，含基礎保養，由美甲師 Lilca 主理。"
+          "text": "Shizuku.nails 雫 是台中專業法式美甲工作室，位於西區勤美商圈附近，提供鏡面法式、貓眼法式等多種法式美甲款式，法式美甲（無底色）${{p:frenchPlain}} 起，含基礎保養，由美甲師 Lilca 主理。"
         }
       }
     ]
@@ -307,7 +307,7 @@
           <div style="padding:18px;">
             <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;">
               <h4 style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;color:#2C2824;letter-spacing:0.05em;">單色／漸層</h4>
-              <span style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:#6B5F54;">$1,600</span>
+              <span style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:#6B5F54;">${{p:single}}</span>
             </div>
             <p style="font-size:12px;color:#9A8F84;line-height:1.7;margin-bottom:14px;">含基礎保養。可跳色／鏡面／貓眼，細膩工藝呈現柔焦質感，適合追求低調優雅的妳。</p>
             <div style="display:flex;gap:8px;">
@@ -330,8 +330,8 @@
             <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;">
               <h4 style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;color:#2C2824;letter-spacing:0.05em;">鏡面／貓眼／法式美甲</h4>
               <div style="text-align:right;">
-                <div style="font-size:12px;color:#9A8F84;">無底色 <span style="font-family:'Cormorant Garamond',serif;font-size:18px;color:#6B5F54;font-weight:300;">$1,700</span></div>
-                <div style="font-size:12px;color:#9A8F84;">有底色 <span style="font-family:'Cormorant Garamond',serif;font-size:18px;color:#6B5F54;font-weight:300;">$1,900</span></div>
+                <div style="font-size:12px;color:#9A8F84;">無底色 <span style="font-family:'Cormorant Garamond',serif;font-size:18px;color:#6B5F54;font-weight:300;">${{p:frenchPlain}}</span></div>
+                <div style="font-size:12px;color:#9A8F84;">有底色 <span style="font-family:'Cormorant Garamond',serif;font-size:18px;color:#6B5F54;font-weight:300;">${{p:frenchColor}}</span></div>
               </div>
             </div>
             <p style="font-size:12px;color:#9A8F84;line-height:1.7;margin-bottom:14px;">含基礎保養。鏡面、貓眼、法式三種風格，無底色純淨俐落，有底色層次更豐富。</p>
@@ -354,7 +354,7 @@
           <div style="padding:18px;">
             <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;">
               <h4 style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;color:#2C2824;letter-spacing:0.05em;">造型款設計</h4>
-              <span style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:#6B5F54;">$1,400 起</span>
+              <span style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:#6B5F54;">${{p:design}} 起</span>
             </div>
             <p style="font-size:12px;color:#9A8F84;line-height:1.7;margin-bottom:14px;">含基礎保養，依款式計價，不含延甲・飾品。</p>
             <div style="display:flex;gap:8px;">
@@ -376,7 +376,7 @@
           <div style="padding:18px;">
             <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;">
               <h4 style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;color:#2C2824;letter-spacing:0.05em;">傳圖客製設計</h4>
-              <span style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:#6B5F54;">$2,000 起</span>
+              <span style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:#6B5F54;">${{p:custom}} 起</span>
             </div>
             <p style="font-size:12px;color:#9A8F84;line-height:1.7;margin-bottom:14px;">依圖報價，延甲・飾品另計。最多三款為限，為你量身打造專屬指尖。</p>
             <div style="display:flex;gap:8px;">
@@ -396,19 +396,19 @@
       </div>
       <div style="background:#F9F8F6;border-radius:16px;padding:20px;border:1px solid rgba(212,203,192,.6);box-shadow:0 2px 12px rgba(44,40,36,.05);">
         <p style="font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#7D6B5A;font-weight:500;margin-bottom:8px;">卸甲服務</p>
-        <div class="addon-row"><span style="color:#2C2824;">我家卸甲續作</span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">$200</span></div>
-        <div class="addon-row"><span style="color:#2C2824;">他店卸甲續作 <small style="color:#9A8F84;">(難卸 +$150)</small></span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">$300</span></div>
-        <div class="addon-row" style="margin-bottom:16px;"><span style="color:#2C2824;">我家單卸甲 <small style="color:#9A8F84;">(不接他店)</small></span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">$400</span></div>
+        <div class="addon-row"><span style="color:#2C2824;">我家卸甲續作</span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">${{p:removeOurs}}</span></div>
+        <div class="addon-row"><span style="color:#2C2824;">他店卸甲續作 <small style="color:#9A8F84;">(難卸 +${{p:removeHard}})</small></span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">${{p:removeOther}}</span></div>
+        <div class="addon-row" style="margin-bottom:16px;"><span style="color:#2C2824;">我家單卸甲 <small style="color:#9A8F84;">(不接他店)</small></span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">${{p:removeOnly}}</span></div>
         <p style="font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#7D6B5A;font-weight:500;margin-bottom:8px;">延甲 · 飾品</p>
-        <div class="addon-row"><span style="color:#2C2824;">延甲（最多兩指）</span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">$150 / 指</span></div>
-        <div class="addon-row" style="margin-bottom:16px;"><span style="color:#2C2824;">卸鑽、飾品 <small style="color:#9A8F84;">(請事先告知)</small></span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">$50 / 指</span></div>
+        <div class="addon-row"><span style="color:#2C2824;">延甲（最多兩指）</span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">${{p:extension}} / 指</span></div>
+        <div class="addon-row" style="margin-bottom:16px;"><span style="color:#2C2824;">卸鑽、飾品 <small style="color:#9A8F84;">(請事先告知)</small></span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">${{p:jewelry}} / 指</span></div>
         <p style="font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#7D6B5A;font-weight:500;margin-bottom:8px;">特殊加購（勿自填）</p>
-        <div class="addon-row"><span style="color:#2C2824;">調色</span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">+$100</span></div>
-        <div class="addon-row"><span style="color:#2C2824;">上翹甲、甲型彎曲</span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">+$200</span></div>
-        <div class="addon-row" style="margin-bottom:16px;"><span style="color:#2C2824;">超短甲（指甲齊肉）</span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">+$100</span></div>
+        <div class="addon-row"><span style="color:#2C2824;">調色</span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">+${{p:colorMix}}</span></div>
+        <div class="addon-row"><span style="color:#2C2824;">上翹甲、甲型彎曲</span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">+${{p:curved}}</span></div>
+        <div class="addon-row" style="margin-bottom:16px;"><span style="color:#2C2824;">超短甲（指甲齊肉）</span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">+${{p:shortNail}}</span></div>
         <p style="font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#7D6B5A;font-weight:500;margin-bottom:8px;">補甲政策</p>
         <div style="background:rgba(242,237,231,.8);border-radius:8px;padding:12px 14px;">
-          <p style="font-size:12px;color:#4A3F35;line-height:1.8;">施作後 <strong style="color:#6B5F54;">7 天內免費補</strong>（從施作當天起算）。<br/>前端磨損、缺角、掉落不在補甲範圍。<br/>逾 5 天：單指補色 $150。</p>
+          <p style="font-size:12px;color:#4A3F35;line-height:1.8;">施作後 <strong style="color:#6B5F54;">7 天內免費補</strong>（從施作當天起算）。<br/>前端磨損、缺角、掉落不在補甲範圍。<br/>逾 5 天：單指補色 ${{p:repair}}。</p>
         </div>
       </div>
     </section>
@@ -560,11 +560,11 @@
         <label class="form-label" for="f_service">想預約的服務 *</label>
         <select class="form-input" id="f_service" name="service" required>
           <option value="" disabled selected>請選擇服務項目</option>
-          <option value="單色漸層 $1,600">單色漸層 $1,600</option>
-          <option value="法式美甲（無底色）$1,700">法式美甲（無底色）$1,700</option>
-          <option value="法式美甲（有底色）$1,900">法式美甲（有底色）$1,900</option>
-          <option value="造型款設計 $1,400起">造型款設計 $1,400起</option>
-          <option value="傳圖客製設計 $2,000起">傳圖客製設計 $2,000起</option>
+          <option value="單色漸層 ${{p:single}}">單色漸層 ${{p:single}}</option>
+          <option value="法式美甲（無底色）${{p:frenchPlain}}">法式美甲（無底色）${{p:frenchPlain}}</option>
+          <option value="法式美甲（有底色）${{p:frenchColor}}">法式美甲（有底色）${{p:frenchColor}}</option>
+          <option value="造型款設計 ${{p:design}}起">造型款設計 ${{p:design}}起</option>
+          <option value="傳圖客製設計 ${{p:custom}}起">傳圖客製設計 ${{p:custom}}起</option>
           <option value="尚未決定">尚未決定，想先詢問</option>
         </select>
       </div>

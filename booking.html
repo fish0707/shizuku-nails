@@ -108,12 +108,12 @@
     <div class="sec-title">選擇服務</div>
     <div style="display:flex;flex-direction:column;gap:10px;">
 
-      <div class="svc-card" onclick="selectService(this,'單色／漸層',1600,null)">
+      <div class="svc-card" onclick="selectService(this,'單色／漸層',{{n:single}},null)">
         <img src="ombre.jpg" class="svc-thumb" alt="單色漸層" onerror="this.style.display='none'">
         <div style="flex:1;">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
             <span style="font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:400;color:#2C2824;">單色／漸層</span>
-            <span class="price-tag">$1,600</span>
+            <span class="price-tag">${{p:single}}</span>
           </div>
           <p style="font-size:11px;color:#9A8F84;line-height:1.6;">含基礎保養・可跳色／鏡面／貓眼</p>
         </div>
@@ -125,35 +125,35 @@
         <div style="flex:1;">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
             <span style="font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:400;color:#2C2824;">鏡面／貓眼／法式美甲</span>
-            <span class="price-tag">$1,700起</span>
+            <span class="price-tag">${{p:frenchPlain}}起</span>
           </div>
           <p style="font-size:11px;color:#9A8F84;line-height:1.6;">含基礎保養・約 2 小時</p>
           <div class="sub-option" id="subFrench" style="display:none;">
-            <div class="sub-btn" onclick="selectSub(event,'無底色',1700)">無底色 $1,700</div>
-            <div class="sub-btn" onclick="selectSub(event,'有底色',1900)">有底色 $1,900</div>
+            <div class="sub-btn" onclick="selectSub(event,'無底色',{{n:frenchPlain}})">無底色 ${{p:frenchPlain}}</div>
+            <div class="sub-btn" onclick="selectSub(event,'有底色',{{n:frenchColor}})">有底色 ${{p:frenchColor}}</div>
           </div>
         </div>
         <div class="svc-radio"></div>
       </div>
 
-      <div class="svc-card" onclick="selectService(this,'造型款設計',1400,null)">
+      <div class="svc-card" onclick="selectService(this,'造型款設計',{{n:design}},null)">
         <img src="design.jpg" class="svc-thumb" alt="造型款設計" onerror="this.style.display='none'">
         <div style="flex:1;">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
             <span style="font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:400;color:#2C2824;">造型款設計</span>
-            <span class="price-tag">$1,400起</span>
+            <span class="price-tag">${{p:design}}起</span>
           </div>
           <p style="font-size:11px;color:#9A8F84;line-height:1.6;">含基礎保養，依款式計價，不含延甲・飾品</p>
         </div>
         <div class="svc-radio"></div>
       </div>
 
-      <div class="svc-card" onclick="selectService(this,'傳圖客製設計',2000,null)">
+      <div class="svc-card" onclick="selectService(this,'傳圖客製設計',{{n:custom}},null)">
         <img src="care.jpg" class="svc-thumb" alt="傳圖客製設計" onerror="this.style.display='none'">
         <div style="flex:1;">
           <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
             <span style="font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:400;color:#2C2824;">傳圖客製設計</span>
-            <span class="price-tag">$2,000起</span>
+            <span class="price-tag">${{p:custom}}起</span>
           </div>
           <p style="font-size:11px;color:#9A8F84;line-height:1.6;">依圖報價，延甲・飾品另計，最多三款為限</p>
         </div>
@@ -165,29 +165,29 @@
     <div style="margin-top:24px;">
       <div class="sec-title">加購項目 <span style="font-size:12px;font-style:normal;letter-spacing:0;color:#9A8F84;">（可複選）</span></div>
       <div style="display:flex;flex-direction:column;gap:8px;">
-        <div class="addon-card" onclick="toggleAddon(this,'我家卸甲續作',200)">
+        <div class="addon-card" onclick="toggleAddon(this,'我家卸甲續作',{{n:removeOurs}})">
           <div><p style="font-size:13px;color:#2C2824;">我家卸甲續作</p></div>
-          <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">+$200</span><div class="addon-check"></div></div>
+          <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">+${{p:removeOurs}}</span><div class="addon-check"></div></div>
         </div>
-        <div class="addon-card" onclick="toggleAddon(this,'他店卸甲續作',300)">
-          <div><p style="font-size:13px;color:#2C2824;">他店卸甲續作 <small style="color:#9A8F84;">難卸+$150</small></p></div>
-          <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">+$300</span><div class="addon-check"></div></div>
+        <div class="addon-card" onclick="toggleAddon(this,'他店卸甲續作',{{n:removeOther}})">
+          <div><p style="font-size:13px;color:#2C2824;">他店卸甲續作 <small style="color:#9A8F84;">難卸+${{p:removeHard}}</small></p></div>
+          <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">+${{p:removeOther}}</span><div class="addon-check"></div></div>
         </div>
-        <div class="addon-card" onclick="toggleAddon(this,'調色',100)">
+        <div class="addon-card" onclick="toggleAddon(this,'調色',{{n:colorMix}})">
           <div><p style="font-size:13px;color:#2C2824;">調色</p></div>
-          <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">+$100</span><div class="addon-check"></div></div>
+          <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">+${{p:colorMix}}</span><div class="addon-check"></div></div>
         </div>
-        <div class="addon-card" onclick="toggleAddon(this,'延甲（每指）',150)">
-          <div><p style="font-size:13px;color:#2C2824;">延甲</p><p style="font-size:11px;color:#9A8F84;">$150/指，最多兩指</p></div>
-          <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">+$150起</span><div class="addon-check"></div></div>
+        <div class="addon-card" onclick="toggleAddon(this,'延甲（每指）',{{n:extension}})">
+          <div><p style="font-size:13px;color:#2C2824;">延甲</p><p style="font-size:11px;color:#9A8F84;">${{p:extension}}/指，最多兩指</p></div>
+          <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">+${{p:extension}}起</span><div class="addon-check"></div></div>
         </div>
-        <div class="addon-card" onclick="toggleAddon(this,'上翹甲/甲型彎曲',200)">
+        <div class="addon-card" onclick="toggleAddon(this,'上翹甲/甲型彎曲',{{n:curved}})">
           <div><p style="font-size:13px;color:#2C2824;">上翹甲・甲型彎曲</p></div>
-          <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">+$200</span><div class="addon-check"></div></div>
+          <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">+${{p:curved}}</span><div class="addon-check"></div></div>
         </div>
-        <div class="addon-card" onclick="toggleAddon(this,'飾品/卸鑽',50)">
+        <div class="addon-card" onclick="toggleAddon(this,'飾品/卸鑽',{{n:jewelry}})">
           <div><p style="font-size:13px;color:#2C2824;">飾品・卸鑽</p><p style="font-size:11px;color:#9A8F84;">請於備註說明</p></div>
-          <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">$50/指</span><div class="addon-check"></div></div>
+          <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">${{p:jewelry}}/指</span><div class="addon-check"></div></div>
         </div>
       </div>
     </div>

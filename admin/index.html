@@ -98,6 +98,7 @@
       <button type="button" role="tab" data-tab="bookings" aria-selected="true">預約</button>
       <button type="button" role="tab" data-tab="slots" aria-selected="false">時段</button>
       <button type="button" role="tab" data-tab="members" aria-selected="false">會員</button>
+      <button type="button" role="tab" data-tab="prices" aria-selected="false">價目</button>
       <a href="/admin/richmenu.html">LINE 圖文選單</a>
     </nav>
     <div id="setupMsg"></div>
@@ -160,6 +161,27 @@
         <p class="hint">老闆備註改完按 Enter 或點別處就會儲存。</p>
       </div>
       <div id="mbList"></div>
+    </section>
+
+    <!-- 價目 -->
+    <section id="tab-prices" role="tabpanel" class="hidden">
+      <div class="card">
+        <p class="hint" style="margin:0">改完按「發布」，約 1 分鐘後首頁、預約頁、預約表單與 Google／AI 看到的價格會一起更新。</p>
+      </div>
+      <div id="prForm"></div>
+      <div class="card" id="prActions" style="position:sticky;bottom:12px;display:none">
+        <div id="prChanges" class="hint" style="margin:0 0 10px"></div>
+        <div style="display:flex;gap:8px">
+          <button type="button" id="prReset" style="flex:0 0 auto">還原</button>
+          <button type="button" class="primary" id="prPublish" style="flex:1">發布</button>
+        </div>
+        <div id="prStatus"></div>
+      </div>
+      <div class="card">
+        <strong style="font-weight:500">修改紀錄</strong>
+        <p class="hint">點「載入」會把當時的價格填回上面，確認後再按發布即可還原。</p>
+        <div id="prHistory" class="hint">讀取中…</div>
+      </div>
     </section>
   </main>
 </div>
@@ -245,8 +267,9 @@
   document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
   function switchTab(tab) {
     document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
-    for (const t of ['bookings', 'slots', 'members']) $('tab-' + t).classList.toggle('hidden', t !== tab);
+    for (const t of ['bookings', 'slots', 'members', 'prices']) $('tab-' + t).classList.toggle('hidden', t !== tab);
     store.set('admin_tab', tab);
+    if (tab === 'prices') { if (!price.data) loadPrices(); return; }
     if (!data[tab]) load(tab).catch(err => toast(err.message, true));
   }
   document.querySelectorAll('[data-reload]').forEach(b => b.addEventListener('click', async () => {
@@ -450,6 +473,144 @@
         h('span', { class: 'meta', text: created && !isNaN(created) ? `${created.getMonth() + 1}/${created.getDate()} 登記` : '' })),
       h('div', { class: 'meta', text: [m.service && '想預約：' + m.service, m.note && '備註：' + m.note].filter(Boolean).join('・') }),
       h('div', { class: 'ctl' }, sel, note));
+  }
+
+  /* ---------- 價目 ---------- */
+  const price = { data: null, sha: null, inputs: new Map() };
+
+  async function contentApi(method, query, body) {
+    const res = await fetch('/api/admin/content' + (query ? '?' + query : ''), {
+      method,
+      headers: { 'x-admin-password': password, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    let out = {};
+    try { out = await res.json(); } catch {}
+    if (!res.ok) { const e = new Error(out.error || ('錯誤 ' + res.status)); e.status = res.status; e.code = out.code; throw e; }
+    return out;
+  }
+
+  async function loadPrices() {
+    $('prForm').replaceChildren(h('div', { class: 'empty', text: '讀取中…' }));
+    try {
+      const out = await contentApi('GET');
+      price.data = out.data; price.sha = out.sha;
+      renderPriceForm();
+    } catch (err) {
+      $('prForm').replaceChildren(h('div', { class: 'msg err', text: err.message }));
+    }
+    loadPriceHistory();
+  }
+
+  function renderPriceForm() {
+    price.inputs.clear();
+    $('prForm').replaceChildren(...price.data.groups.map(g => h('div', { class: 'card' },
+      h('strong', { style: 'font-weight:500', text: g.title }),
+      ...g.items.map(it => {
+        const inp = h('input', { type: 'number', inputmode: 'numeric', min: 0, max: 99999, step: 1, value: it.price, 'aria-label': it.label, style: 'max-width:130px;text-align:right' });
+        inp.addEventListener('input', updatePriceChanges);
+        price.inputs.set(it.key, { inp, item: it });
+        return h('div', { class: 'addon', style: 'display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)' },
+          h('span', { text: it.label }), h('span', { style: 'display:flex;align-items:center;gap:6px' }, '$', inp));
+      }))));
+    $('prActions').style.display = '';
+    updatePriceChanges();
+  }
+
+  function priceChanges() {
+    const changes = [], values = {};
+    let bad = null;
+    for (const [key, { inp, item }] of price.inputs) {
+      const v = inp.value.trim();
+      const n = Number(v);
+      const ok = v !== '' && Number.isInteger(n) && n >= 0 && n <= 99999;
+      inp.style.borderColor = !ok ? 'var(--err)' : (n !== item.price ? '#C9A24B' : '');
+      if (!ok) { bad = bad || item.label; continue; }
+      values[key] = n;
+      if (n !== item.price) changes.push({ label: item.label, from: item.price, to: n });
+    }
+    return { changes, values, bad };
+  }
+
+  function updatePriceChanges() {
+    const { changes, bad } = priceChanges();
+    $('prChanges').textContent = bad ? `「${bad}」請輸入 0–99999 的整數`
+      : changes.length ? '將修改：' + changes.map(c => `${c.label} $${c.from.toLocaleString()} → $${c.to.toLocaleString()}`).join('、')
+      : '尚未修改';
+    $('prPublish').disabled = !!bad || !changes.length;
+    $('prReset').disabled = !changes.length;
+  }
+
+  $('prReset').addEventListener('click', () => { renderPriceForm(); });
+
+  $('prPublish').addEventListener('click', async () => {
+    const { changes, values, bad } = priceChanges();
+    if (bad || !changes.length) return;
+    if (!confirm('確定發布以下價格？\n\n' + changes.map(c => `${c.label}：$${c.from.toLocaleString()} → $${c.to.toLocaleString()}`).join('\n') + '\n\n約 1 分鐘後網站會更新。')) return;
+    const btn = $('prPublish');
+    btn.disabled = true; btn.textContent = '發布中…';
+    show($('prStatus'), 'info', '正在儲存…');
+    try {
+      const out = await contentApi('POST', '', { prices: values, sha: price.sha });
+      for (const [key, { item }] of price.inputs) item.price = values[key];
+      // 重新讀取以取得新的版本號（下次發布才不會衝突）
+      contentApi('GET').then(r => { price.sha = r.sha; }).catch(() => {});
+      updatePriceChanges();
+      loadPriceHistory();
+      waitForLive(out.commit, values);
+    } catch (err) {
+      show($('prStatus'), 'err', '發布失敗：' + err.message);
+      if (err.code === 'conflict') loadPrices();
+    }
+    btn.textContent = '發布';
+  });
+
+  async function waitForLive(commit, values) {
+    show($('prStatus'), 'info', '已儲存，網站更新中（約 1 分鐘）…');
+    const started = Date.now();
+    while (Date.now() - started < 4 * 60 * 1000) {
+      await new Promise(r => setTimeout(r, 6000));
+      try {
+        const r = await fetch('/build-info.json?t=' + Date.now(), { cache: 'no-store' });
+        if (r.ok) {
+          const info = await r.json();
+          const live = (commit && info.commit === commit) ||
+            Object.entries(values).every(([k, v]) => info.prices && info.prices[k] === v);
+          if (live) { show($('prStatus'), 'info', '✓ 新價格已上線'); toast('新價格已上線'); return; }
+        }
+      } catch {}
+    }
+    show($('prStatus'), 'err', '已儲存，但網站超過 4 分鐘還沒更新。請稍後重新整理首頁確認，或聯絡網站管理員。');
+  }
+
+  async function loadPriceHistory() {
+    const box = $('prHistory');
+    try {
+      const { history } = await contentApi('GET', 'history=1');
+      if (!history.length) { box.textContent = '還沒有修改紀錄'; return; }
+      box.replaceChildren(...history.map((c, i) => {
+        const d = c.date ? new Date(c.date) : null;
+        const when = d && !isNaN(d) ? `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : '';
+        const btn = h('button', { type: 'button', class: 'small', disabled: i === 0, title: i === 0 ? '目前版本' : '' }, i === 0 ? '目前' : '載入');
+        btn.addEventListener('click', async () => {
+          btn.disabled = true;
+          try {
+            const old = await contentApi('GET', 'ref=' + c.sha);
+            const oldMap = {};
+            old.data.groups.forEach(g => g.items.forEach(it => { oldMap[it.key] = it.price; }));
+            for (const [key, { inp }] of price.inputs) if (key in oldMap) inp.value = oldMap[key];
+            updatePriceChanges();
+            toast(`已載入 ${when} 的價格，確認後按「發布」`);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } catch (err) { toast(err.message, true); }
+          btn.disabled = false;
+        });
+        return h('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)' },
+          h('div', {}, h('div', { style: 'color:var(--ink-2)', text: c.message }), h('div', { text: when })), btn);
+      }));
+    } catch (err) {
+      box.textContent = '讀取紀錄失敗：' + err.message;
+    }
   }
 
   /* ---------- 啟動 ---------- */
