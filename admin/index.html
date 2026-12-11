@@ -170,7 +170,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
-  const MEMBER_STATUSES = ['待聯繫', '已聯繫', '已預約', '不需聯繫'];
+  const MEMBER_STATUSES = ['待聯繫', '已聯繫', '已預約', '已完成', '取消/封鎖']; // 與試算表下拉選單一致
   const store = {
     get(k, s = sessionStorage) { try { return s.getItem(k); } catch { return null; } },
     set(k, v, s = sessionStorage) { try { s.setItem(k, v); } catch {} },
