@@ -1,5 +1,7 @@
 /**
- * Shizuku.nails 雫｜GAS v3.1
+ * Shizuku.nails 雫｜GAS v3.2
+ *
+ * v3.2 變更：後台可新增會員（addMember）、老闆手動幫客人預約（addBooking）
  *
  * v3.1 變更：
  * - LINE 金鑰改存「指令碼屬性」LINE_CHANNEL_ACCESS_TOKEN（不再寫在程式碼裡）
@@ -18,6 +20,7 @@ const SHEET_BOOKINGS = '預約紀錄';
 
 const SLOT_STATUSES    = ['可預約', '已預約', '暫停'];
 const BOOKING_STATUSES = ['待確認', '已確認', '已完成', '取消'];
+const MEMBER_STATUSES  = ['待聯繫', '已聯繫', '已預約', '已完成', '取消/封鎖'];
 
 // 通知名單：老闆們
 const LINE_NOTIFY_USERS = [
@@ -429,6 +432,8 @@ function handleAdmin(req) {
     else if (op === 'deleteSlot') result = adminDeleteSlot(ss, req);
     else if (op === 'setBooking') result = adminSetBooking(ss, req);
     else if (op === 'setMember')  result = adminSetMember(ss, req);
+    else if (op === 'addMember')  result = adminAddMember(ss, req);
+    else if (op === 'addBooking') result = adminAddBooking(ss, req);
     else return buildJsonResponse({ success: false, message: '未知的操作：' + op });
     SpreadsheetApp.flush();
     return buildJsonResponse(Object.assign({ success: true }, result));
@@ -542,6 +547,53 @@ function adminSetBooking(ss, req) {
   return { slotFreed: slotFreed };
 }
 
+// 老闆手動幫客人預約：不推播老闆通知；若該時間有時段就標成已預約（暫停的時段老闆也可以用）
+function adminAddBooking(ss, req) {
+  const s = (v, n) => String(v == null ? '' : v).replace(/[<>"']/g, '').trim().substring(0, n || 200);
+  const name = s(req.name, 50), date = fmtDate(req.date), time = fmtTime(req.time);
+  if (!name) throw new Error('請填寫客人姓名');
+  if (!/^\d{4}\/\d{2}\/\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) throw new Error('日期或時間格式錯誤');
+  if (!s(req.service)) throw new Error('請填寫服務項目');
+  const total = Math.max(0, Math.min(99999, parseInt(req.total, 10) || 0));
+  const status = req.status === '待確認' ? '待確認' : '已確認';
+
+  const bookings = getOrCreateBookingsSheet(ss);
+  // 同一時間已有未取消的預約 → 擋下（老闆一次只能服務一位）
+  const data = bookings.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) {
+    if (fmtDate(data[i][7]) === date && fmtTime(data[i][8]) === time && String(data[i][11]).trim() !== '取消') {
+      throw new Error(date + ' ' + time + ' 已經有 ' + String(data[i][1]) + ' 的預約');
+    }
+  }
+
+  const slots = getOrCreateSlotsSheet(ss);
+  const sRow = findSlotRow(slots, date, time);
+  if (sRow) slots.getRange(sRow, 3).setValue('已預約');
+
+  const code = 'BF' + date.replace(/\//g, '') + Math.floor(1000 + Math.random() * 9000);
+  bookings.appendRow([
+    new Date(), name, s(req.lineId, 60), s(req.phone, 30),
+    s(req.service), s(req.addons) || '無', total,
+    date, time, s(req.note, 300), '後台手動新增', status, code
+  ]);
+
+  // 會員名單：指定既有會員就把狀態改成已預約；勾選「加入會員」就新增一筆
+  if (req.memberId) {
+    const mSheet = getOrCreateMembersSheet(ss);
+    const mRow = findRowById(mSheet, 8, memberId, req.memberId, req.memberRow);
+    if (mRow) {
+      const cur = String(mSheet.getRange(mRow, 7).getValue()).trim();
+      if (cur === '' || cur === '待聯繫' || cur === '已聯繫') mSheet.getRange(mRow, 7).setValue('已預約');
+    }
+  } else if (req.saveMember) {
+    getOrCreateMembersSheet(ss).appendRow([
+      new Date(), name, s(req.lineId, 60), s(req.service), s(req.phone, 30) ? '手機 ' + s(req.phone, 30) : '',
+      '後台新增', '已預約', ''
+    ]);
+  }
+  return { bookingCode: code, slotMarked: !!sRow };
+}
+
 // ---- 會員 ----
 function memberId(r) {
   return (r[0] instanceof Date ? 'T' + r[0].getTime() : 'T' + String(r[0])) + '|' + String(r[2] || '');
@@ -570,6 +622,19 @@ function adminSetMember(ss, req) {
   if (req.status !== undefined) sheet.getRange(row, 7).setValue(String(req.status).substring(0, 20));
   if (req.ownerNote !== undefined) sheet.getRange(row, 8).setValue(String(req.ownerNote).replace(/[<>]/g, '').substring(0, 300));
   return {};
+}
+
+function adminAddMember(ss, req) {
+  const s = (v, n) => String(v == null ? '' : v).replace(/[<>"']/g, '').trim().substring(0, n || 200);
+  const name = s(req.name, 50);
+  if (!name) throw new Error('請填寫會員姓名');
+  const status = MEMBER_STATUSES.indexOf(req.status) >= 0 ? req.status : '已聯繫';
+  const note = [s(req.phone, 30) ? '手機 ' + s(req.phone, 30) : '', s(req.note, 300)].filter(String).join('・');
+  const sheet = getOrCreateMembersSheet(ss);
+  const now = new Date();
+  const row = [now, name, s(req.lineId, 60), s(req.service), note, '後台新增', status, s(req.ownerNote, 300)];
+  sheet.appendRow(row);
+  return { member: { row: sheet.getLastRow(), id: memberId(row) } };
 }
 
 // ---- 列定位：先用提示列號核對，不符再全表搜尋 ----

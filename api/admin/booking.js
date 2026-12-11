@@ -9,7 +9,7 @@
  *   GAS_ADMIN_KEY    與 Apps Script 指令碼屬性 ADMIN_KEY 相同的密鑰
  *
  * GET  /api/admin/booking?resource=slots|bookings|members
- * POST /api/admin/booking   { op, ... }  op：addSlots、setSlot、deleteSlot、setBooking、setMember
+ * POST /api/admin/booking   { op, ... }  op：addSlots、setSlot、deleteSlot、setBooking、setMember、addMember、addBooking
  */
 
 export const config = { runtime: 'nodejs' };
@@ -18,7 +18,7 @@ const GAS_URL =
   'https://script.google.com/macros/s/AKfycbyeI9X0gFMZREwQ-dinwJqlgUEx2dsNy_ZGMdW0RE3C7rjrrRBxR-KkXDM5uA_XWcx19A/exec';
 
 const READ = { slots: 'listSlots', bookings: 'listBookings', members: 'listMembers' };
-const WRITE = new Set(['addSlots', 'setSlot', 'deleteSlot', 'setBooking', 'setMember']);
+const WRITE = new Set(['addSlots', 'setSlot', 'deleteSlot', 'setBooking', 'setMember', 'addMember', 'addBooking']);
 // 每種操作允許轉給 Apps Script 的欄位
 const FIELDS = {
   addSlots: ['slots'],
@@ -26,6 +26,8 @@ const FIELDS = {
   deleteSlot: ['row', 'date', 'time'],
   setBooking: ['row', 'id', 'status'],
   setMember: ['row', 'id', 'status', 'ownerNote'],
+  addMember: ['name', 'lineId', 'phone', 'service', 'note', 'ownerNote', 'status'],
+  addBooking: ['name', 'lineId', 'phone', 'service', 'addons', 'total', 'date', 'time', 'note', 'status', 'memberId', 'memberRow', 'saveMember'],
 };
 
 export async function GET(req) {
