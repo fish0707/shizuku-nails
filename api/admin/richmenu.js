@@ -8,11 +8,23 @@
  * GET  /api/admin/richmenu   讀取目前的預設圖文選單（設定 + 圖片）
  * POST /api/admin/richmenu   建立新選單 → 上傳圖片 → 設為預設 → 刪除後台舊選單
  *
+ * 執行環境：Node.js（Edge 會被 LINE 拒絕）
+ *
  * 只會刪除由本後台建立（name 以 NAME_PREFIX 開頭）的舊選單，
  * 不會動到其他程式或 LINE 後台建立的選單。
  */
 
-export const config = { runtime: 'edge' };
+// 使用 Node.js 執行環境：Edge 執行環境對外連線會經過代理，
+// LINE API 會回 400「Invalid proxied address」。
+export const config = { runtime: 'nodejs' };
+
+export function GET(req) {
+  return handler(req);
+}
+
+export function POST(req) {
+  return handler(req);
+}
 
 const API = 'https://api.line.me/v2/bot';
 const API_DATA = 'https://api-data.line.me/v2/bot';
@@ -23,7 +35,7 @@ const ALLOWED_SIZES = [
   { width: 2500, height: 843 },
 ];
 
-export default async function handler(req) {
+async function handler(req) {
   const password = process.env.ADMIN_PASSWORD || '';
   // 去掉貼上時常帶到的空白、換行或 "Bearer " 前綴
   const token = (process.env.LINE_CHANNEL_ACCESS_TOKEN || '').trim().replace(/^Bearer\s+/i, '');
