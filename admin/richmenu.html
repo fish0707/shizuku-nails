@@ -246,7 +246,7 @@
       store.set('rm_pw', password);
       $('login').classList.add('hidden');
       $('app').classList.remove('hidden');
-      renderCurrent(data.current);
+      renderCurrent(data);
       if (data.current && data.current.createdByAdmin) restoreFrom(data.current.richMenu);
       buildUI();
     } catch (err) {
@@ -260,10 +260,29 @@
   }
 
   /* ===== 目前線上選單 ===== */
-  function renderCurrent(cur) {
+  let bot = null;
+  function renderCurrent(data) {
     const box = $('currentBody');
     box.innerHTML = '';
-    if (!cur) { box.textContent = '目前沒有透過 API 設定的預設選單（LINE 後台設定的選單不會顯示在這裡）。'; return; }
+    if (data.bot) bot = data.bot;
+    if (bot) {
+      const acc = document.createElement('div');
+      acc.className = 'msg info';
+      acc.style.marginTop = '0';
+      acc.style.marginBottom = '12px';
+      acc.textContent = `目前連接的官方帳號：${bot.name || '（未命名）'}（${bot.basicId || '無 ID'}）\n請確認這是正確的帳號，發布會改到這個帳號的選單。`;
+      box.appendChild(acc);
+    }
+    const cur = data.current;
+    if (!cur) {
+      const p = document.createElement('p');
+      p.className = 'hint';
+      p.textContent = data.foreignDefault
+        ? '目前的預設選單是由其他系統（另一個 channel）設定的，這裡無法讀取。在這裡發布後，會改用本後台的選單。'
+        : '目前沒有透過 API 設定的預設選單（LINE 官方帳號後台設定的選單不會顯示在這裡）。';
+      box.appendChild(p);
+      return;
+    }
     if (cur.image) { const img = new Image(); img.src = cur.image; img.alt = '目前線上的圖文選單'; box.appendChild(img); }
     const p = document.createElement('p');
     p.className = 'hint';
@@ -518,7 +537,8 @@
     const out = $('pubMsg');
     const { errors, richMenu } = collect();
     if (errors.length) { show(out, 'err', errors.join('\n')); return; }
-    if (!confirm('確定要發布嗎？\n所有官方 LINE 好友的圖文選單會立即更換成這個版本。')) return;
+    const who = bot ? `「${bot.name}」（${bot.basicId}）` : '官方 LINE';
+    if (!confirm(`確定要發布嗎？\n${who} 所有好友的圖文選單會立即更換成這個版本。`)) return;
 
     await draw();
     const image = exportImage();
@@ -531,7 +551,7 @@
       const res = await api('POST', { richMenu, image });
       show(out, 'ok', '✓ 已發布！打開官方 LINE 聊天室就能看到新選單。\n（若沒有立即更新，請關閉聊天室再重新打開）');
       const cur = await api('GET').catch(() => null);
-      if (cur) renderCurrent(cur.current);
+      if (cur) renderCurrent(cur);
     } catch (err) {
       let text = '發布失敗：' + err.message;
       if (err.status === 401) { text = '登入已失效，請重新登入。'; store.del('rm_pw'); }

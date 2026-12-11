@@ -70,8 +70,16 @@ async function handler(req) {
 /* ---------- GET：目前的預設選單 ---------- */
 
 async function getCurrent(token) {
-  const res = await line(token, 'GET', `${API}/user/all/richmenu`, null, { allow404: true });
-  if (!res) return json({ current: null });
+  // 先確認這組金鑰連到的是哪個官方帳號，讓後台顯示出來給業主核對
+  const info = await (await line(token, 'GET', `${API}/info`)).json();
+  const bot = { name: info.displayName || '', basicId: info.basicId || '', pictureUrl: info.pictureUrl || '' };
+
+  const res = await line(token, 'GET', `${API}/user/all/richmenu`, null, { allow404: true, allow403: true });
+  if (!res) return json({ bot, current: null });
+  if (res.status === 403) {
+    // 目前預設選單是其他 channel（其他系統）設定的，本金鑰無法讀取；發布新選單仍可取代它
+    return json({ bot, current: null, foreignDefault: true });
+  }
 
   const { richMenuId } = await res.json();
   const menu = await (await line(token, 'GET', `${API}/richmenu/${richMenuId}`)).json();
@@ -84,6 +92,7 @@ async function getCurrent(token) {
   }
 
   return json({
+    bot,
     current: {
       richMenuId,
       createdByAdmin: typeof menu.name === 'string' && menu.name.startsWith(NAME_PREFIX),
@@ -222,6 +231,7 @@ async function line(token, method, url, body, opts = {}) {
   const res = await fetch(url, { method, headers, body: payload });
   if (res.ok) return res;
   if (res.status === 404 && opts.allow404) return null;
+  if (res.status === 403 && opts.allow403) return res;
 
   const raw = await res.text().catch(() => '');
   let detail = null;
