@@ -1,7 +1,7 @@
 {
   "rewrites": [
     { "source": "/sitemap.xml", "destination": "/api/sitemap" },
-    { "source": "/admin", "destination": "/admin/richmenu.html" }
+    { "source": "/admin", "destination": "/admin/index.html" }
   ],
   "headers": [
     {

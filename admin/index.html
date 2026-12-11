@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>店家後台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;1,400&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#F2EDE7; --card:#FBFAF8; --ink:#2C2824; --ink-2:#4A3F35; --muted:#9A8F84;
+    --line:#E2D9CE; --accent:#6B5F54; --brand:#4A3F35;
+    --ok:#3F7A4F; --ok-bg:#E7F1EA; --warn:#8A6A1F; --warn-bg:#F7EEDA; --err:#A2453B; --err-bg:#F6E5E2; --off:#8E8780; --off-bg:#ECE9E5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "Noto Sans TC",system-ui,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:20px 16px 90px}
+  h1{font:400 26px/1.2 "Cormorant Garamond",serif;letter-spacing:.06em;margin:0;color:var(--accent)}
+  h1 small{display:block;font:500 12px "Noto Sans TC",sans-serif;letter-spacing:.1em;color:var(--muted);margin-top:6px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px}
+  .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  nav.tabs{display:flex;gap:6px;margin-top:16px;overflow-x:auto;padding-bottom:2px}
+  nav.tabs a,nav.tabs button{flex:0 0 auto;font:inherit;font-size:13px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink-2);text-decoration:none;cursor:pointer}
+  nav.tabs [aria-selected=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+  button{font:inherit;cursor:pointer;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink-2);padding:8px 14px}
+  button.primary{background:var(--brand);border-color:var(--brand);color:#fff;letter-spacing:.08em}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  button.small{padding:4px 10px;font-size:12px}
+  button.danger{color:var(--err);border-color:#E9C9C3}
+  input,select,textarea{font:inherit;color:var(--ink);border:1px solid var(--line);border-radius:9px;background:#fff;padding:8px 10px;width:100%}
+  input:focus,select:focus,textarea:focus{outline:2px solid #CDBFAF;border-color:#CDBFAF}
+  label.f{display:block;font-size:12px;color:var(--ink-2);margin:10px 0 4px}
+  .seg{display:flex;gap:6px;flex-wrap:wrap}
+  .seg button{padding:6px 12px;font-size:12px}
+  .seg button[aria-pressed=true]{background:var(--ink-2);color:#fff;border-color:var(--ink-2)}
+  .day{margin-top:18px}
+  .day h3{font-size:13px;font-weight:500;color:var(--accent);letter-spacing:.08em;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+  .day h3::after{content:"";flex:1;height:1px;background:var(--line)}
+  .bk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:grid;grid-template-columns:64px 1fr;gap:4px 12px}
+  .bk .t{font:400 22px/1.1 "Cormorant Garamond",serif;color:var(--ink-2)}
+  .bk .n{font-weight:500}
+  .bk .meta{grid-column:2;font-size:12px;color:var(--muted)}
+  .bk .meta a{color:var(--accent)}
+  .bk .act{grid-column:1 / -1;display:flex;gap:8px;align-items:center;margin-top:6px}
+  .bk .act select{width:auto;flex:0 0 auto}
+  .pill{display:inline-block;font-size:11px;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+  .s-待確認{background:var(--warn-bg);color:var(--warn)} .s-已確認{background:var(--ok-bg);color:var(--ok)}
+  .s-已完成{background:var(--off-bg);color:var(--off)} .s-取消{background:var(--err-bg);color:var(--err)}
+  .s-可預約{background:var(--ok-bg);color:var(--ok)} .s-已預約{background:var(--warn-bg);color:var(--warn)} .s-暫停{background:var(--off-bg);color:var(--off)}
+  .bk.cancelled{opacity:.6}
+  .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+  .slot{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;align-items:center;gap:8px}
+  .slot .t{font:400 19px/1 "Cormorant Garamond",serif;min-width:48px}
+  .slot select{padding:4px 6px;font-size:12px;width:auto;flex:1}
+  .slot button{padding:2px 8px;font-size:12px;border-radius:8px}
+  .weekdays{display:flex;gap:6px;flex-wrap:wrap}
+  .weekdays label{display:flex;align-items:center;gap:4px;font-size:13px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+  .weekdays input{width:auto}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mb{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+  .mb .head{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .mb .meta{font-size:12px;color:var(--muted)}
+  .mb .ctl{display:grid;grid-template-columns:120px 1fr;gap:8px;margin-top:8px}
+  .empty{color:var(--muted);text-align:center;padding:28px 0;font-size:13px}
+  .hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+  .msg{border-radius:10px;padding:10px 12px;margin-top:12px;font-size:13px;white-space:pre-line}
+  .msg.err{background:var(--err-bg);color:var(--err)} .msg.info{background:#EFEAE3;color:var(--ink-2)}
+  .login{max-width:380px;margin:12vh auto 0}
+  .hidden{display:none !important}
+  #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+  #toast.show{opacity:1}
+  #toast.err{background:var(--err)}
+  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .count{font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="login" class="login card">
+    <h1>店家後台<small>請輸入密碼</small></h1>
+    <form id="loginForm">
+      <label class="f" for="pw">後台密碼</label>
+      <input id="pw" type="password" autocomplete="current-password" required />
+      <div style="margin-top:14px"><button class="primary" type="submit" style="width:100%">登入</button></div>
+    </form>
+    <div id="loginMsg"></div>
+  </section>
+
+  <main id="app" class="hidden">
+    <div class="top">
+      <h1>店家後台<small>預約・時段・會員・LINE 選單</small></h1>
+      <button id="logout" type="button" class="small">登出</button>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="bookings" aria-selected="true">預約</button>
+      <button type="button" role="tab" data-tab="slots" aria-selected="false">時段</button>
+      <button type="button" role="tab" data-tab="members" aria-selected="false">會員</button>
+      <a href="/admin/richmenu.html">LINE 圖文選單</a>
+    </nav>
+    <div id="setupMsg"></div>
+
+    <!-- 預約 -->
+    <section id="tab-bookings" role="tabpanel">
+      <div class="card">
+        <div class="toolbar">
+          <div class="seg" id="bkFilter">
+            <button type="button" data-f="upcoming" aria-pressed="true">即將到來</button>
+            <button type="button" data-f="pending" aria-pressed="false">待確認</button>
+            <button type="button" data-f="past" aria-pressed="false">過去</button>
+            <button type="button" data-f="all" aria-pressed="false">全部</button>
+          </div>
+          <button type="button" class="small" data-reload="bookings">重新整理</button>
+        </div>
+        <p class="hint">改成「取消」時，該時段會自動放回可預約。</p>
+      </div>
+      <div id="bkList"></div>
+    </section>
+
+    <!-- 時段 -->
+    <section id="tab-slots" role="tabpanel" class="hidden">
+      <div class="card">
+        <strong style="font-weight:500">新增可預約時段</strong>
+        <div class="row2">
+          <div><label class="f" for="sFrom">開始日期</label><input id="sFrom" type="date" /></div>
+          <div><label class="f" for="sTo">結束日期</label><input id="sTo" type="date" /></div>
+        </div>
+        <label class="f">星期</label>
+        <div class="weekdays" id="sDays"></div>
+        <label class="f" for="sTimes">時間（用逗號或空白分隔）</label>
+        <input id="sTimes" type="text" inputmode="numeric" placeholder="例如 11:00, 14:00, 17:00" />
+        <p class="hint" id="sPreview">　</p>
+        <button type="button" class="primary" id="sAdd" style="width:100%;margin-top:8px">新增時段</button>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <div class="seg" id="slFilter">
+            <button type="button" data-f="upcoming" aria-pressed="true">今天以後</button>
+            <button type="button" data-f="all" aria-pressed="false">全部</button>
+          </div>
+          <button type="button" class="small" data-reload="slots">重新整理</button>
+        </div>
+        <p class="hint">「暫停」的時段客人看不到；已被預約的時段要先在「預約」把該筆改成取消，才能刪除。</p>
+      </div>
+      <div id="slList"></div>
+    </section>
+
+    <!-- 會員 -->
+    <section id="tab-members" role="tabpanel" class="hidden">
+      <div class="card">
+        <div class="toolbar">
+          <div class="seg" id="mbFilter">
+            <button type="button" data-f="todo" aria-pressed="true">待聯繫</button>
+            <button type="button" data-f="all" aria-pressed="false">全部</button>
+          </div>
+          <input id="mbSearch" type="search" placeholder="搜尋姓名、LINE ID" style="max-width:220px" />
+        </div>
+        <p class="hint">老闆備註改完按 Enter 或點別處就會儲存。</p>
+      </div>
+      <div id="mbList"></div>
+    </section>
+  </main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+  const MEMBER_STATUSES = ['待聯繫', '已聯繫', '已預約', '不需聯繫'];
+  const store = {
+    get(k, s = sessionStorage) { try { return s.getItem(k); } catch { return null; } },
+    set(k, v, s = sessionStorage) { try { s.setItem(k, v); } catch {} },
+    del(k, s = sessionStorage) { try { s.removeItem(k); } catch {} },
+  };
+  let password = '';
+  const data = { bookings: null, slots: null, members: null };
+  const view = { bookings: 'upcoming', slots: 'upcoming', members: 'todo', search: '' };
+
+  /* ---------- 小工具 ---------- */
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k === 'text') el.textContent = v;
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) el.append(kid.nodeType ? kid : String(kid));
+    return el;
+  }
+  let toastTimer;
+  function toast(text, isErr) {
+    const t = $('toast');
+    t.textContent = text; t.className = 'show' + (isErr ? ' err' : '');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.className = ''; }, isErr ? 4500 : 2200);
+  }
+  function show(el, type, text) { el.innerHTML = ''; if (text) el.append(h('div', { class: 'msg ' + type, text })); }
+  const today = (() => { const d = new Date(); return `${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`; })();
+  const dayLabel = ds => { const d = new Date(ds.replace(/\//g, '-') + 'T00:00:00'); return isNaN(d) ? ds : `${ds.slice(5)}（${WEEK[d.getDay()]}）${ds === today ? '・今天' : ''}`; };
+  const iso2ymd = v => v.replace(/-/g, '/');
+
+  async function api(method, query, body) {
+    const res = await fetch('/api/admin/booking' + (query ? '?' + query : ''), {
+      method,
+      headers: { 'x-admin-password': password, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    let out = {};
+    try { out = await res.json(); } catch {}
+    if (!res.ok) { const e = new Error(out.error || ('錯誤 ' + res.status)); e.status = res.status; e.code = out.code; throw e; }
+    return out;
+  }
+
+  /* ---------- 登入 ---------- */
+  $('loginForm').addEventListener('submit', e => { e.preventDefault(); password = $('pw').value; enter(); });
+  $('logout').addEventListener('click', () => { store.del('rm_pw'); location.reload(); });
+
+  async function enter() {
+    show($('loginMsg'), 'info', '確認中…');
+    try {
+      await load('bookings');
+      store.set('rm_pw', password);
+      $('login').classList.add('hidden');
+      $('app').classList.remove('hidden');
+    } catch (err) {
+      if (err.code === 'gas_key_missing' || err.code === 'forbidden' || err.code === 'not_configured' || err.status === 502) {
+        // 密碼正確，但預約系統還沒接好：仍讓業主進後台（可用圖文選單）
+        store.set('rm_pw', password);
+        $('login').classList.add('hidden');
+        $('app').classList.remove('hidden');
+        show($('setupMsg'), 'err', '預約系統尚未接通：' + err.message + '\n圖文選單仍可正常使用。');
+        return;
+      }
+      store.del('rm_pw');
+      show($('loginMsg'), 'err', err.message);
+    }
+  }
+
+  /* ---------- 分頁 ---------- */
+  document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+  function switchTab(tab) {
+    document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === tab)));
+    for (const t of ['bookings', 'slots', 'members']) $('tab-' + t).classList.toggle('hidden', t !== tab);
+    store.set('admin_tab', tab);
+    if (!data[tab]) load(tab).catch(err => toast(err.message, true));
+  }
+  document.querySelectorAll('[data-reload]').forEach(b => b.addEventListener('click', async () => {
+    b.disabled = true;
+    try { await load(b.dataset.reload); toast('已更新'); } catch (err) { toast(err.message, true); }
+    b.disabled = false;
+  }));
+  function bindSeg(id, key, render) {
+    $(id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      view[key] = b.dataset.f;
+      $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      render();
+    }));
+  }
+  bindSeg('bkFilter', 'bookings', renderBookings);
+  bindSeg('slFilter', 'slots', renderSlots);
+  bindSeg('mbFilter', 'members', renderMembers);
+  $('mbSearch').addEventListener('input', e => { view.search = e.target.value.trim().toLowerCase(); renderMembers(); });
+
+  async function load(kind) {
+    const listId = { bookings: 'bkList', slots: 'slList', members: 'mbList' }[kind];
+    if (!data[kind]) $(listId).replaceChildren(h('div', { class: 'empty', text: '讀取中…' }));
+    const out = await api('GET', 'resource=' + kind);
+    data[kind] = out[kind] || [];
+    ({ bookings: renderBookings, slots: renderSlots, members: renderMembers })[kind]();
+  }
+
+  /* ---------- 預約 ---------- */
+  function renderBookings() {
+    const list = $('bkList');
+    if (!data.bookings) return;
+    const f = view.bookings;
+    let rows = data.bookings.filter(b => {
+      if (f === 'upcoming') return b.date >= today && b.status !== '取消';
+      if (f === 'pending') return b.status === '待確認';
+      if (f === 'past') return b.date < today;
+      return true;
+    });
+    const asc = f === 'upcoming' || f === 'pending';
+    rows.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time) * (asc ? 1 : -1));
+    if (!rows.length) { list.replaceChildren(h('div', { class: 'empty', text: '沒有符合的預約' })); return; }
+
+    const groups = new Map();
+    rows.forEach(b => { if (!groups.has(b.date)) groups.set(b.date, []); groups.get(b.date).push(b); });
+    list.replaceChildren(...[...groups].map(([date, items]) => h('div', { class: 'day' },
+      h('h3', { text: dayLabel(date) + `・${items.length} 筆` }),
+      items.map(bookingCard))));
+  }
+
+  function bookingCard(b) {
+    const sel = h('select', { 'aria-label': `${b.name} 的預約狀態` },
+      ['待確認', '已確認', '已完成', '取消'].map(s => h('option', { value: s, selected: s === b.status, text: s })));
+    sel.addEventListener('change', async () => {
+      const next = sel.value;
+      if (next === '取消' && !confirm(`確定取消 ${b.name} ${b.date} ${b.time} 的預約？\n該時段會放回可預約。`)) { sel.value = b.status; return; }
+      sel.disabled = true;
+      try {
+        const out = await api('POST', '', { op: 'setBooking', row: b.row, id: b.id, status: next });
+        b.status = next;
+        toast(out.slotFreed ? `已改為「${next}」，時段已放回可預約` : `已改為「${next}」`);
+        if (out.slotFreed) data.slots = null;
+        renderBookings();
+      } catch (err) { sel.value = b.status; toast(err.message, true); }
+      sel.disabled = false;
+    });
+    const line = b.lineId ? h('span', {}, 'LINE ', h('strong', { text: b.lineId }), ' ',
+      h('button', { type: 'button', class: 'small', onclick: () => navigator.clipboard && navigator.clipboard.writeText(b.lineId).then(() => toast('已複製 LINE ID')) }, '複製')) : null;
+    return h('div', { class: 'bk' + (b.status === '取消' ? ' cancelled' : '') },
+      h('div', { class: 't', text: b.time || '—' }),
+      h('div', {}, h('span', { class: 'n', text: b.name || '（未填姓名）' }), h('span', { class: 'pill s-' + b.status, text: b.status })),
+      h('div', { class: 'meta' },
+        h('div', { text: [b.service, b.addons && b.addons !== '無' ? '＋' + b.addons : ''].filter(Boolean).join(' ') + (b.total ? `・$${b.total} 起` : '') }),
+        h('div', {}, line, b.phone ? h('span', {}, '　📱 ', h('a', { href: 'tel:' + b.phone, text: b.phone })) : null),
+        b.note ? h('div', { text: '備註：' + b.note }) : null,
+        b.code ? h('div', { text: '預約碼 ' + b.code }) : null),
+      h('div', { class: 'act' }, sel));
+  }
+
+  /* ---------- 時段 ---------- */
+  (function initSlotForm() {
+    const d = new Date(); const pad = n => String(n).padStart(2, '0');
+    const iso = x => `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
+    $('sFrom').value = iso(d);
+    const e = new Date(d); e.setDate(e.getDate() + 6); $('sTo').value = iso(e);
+    $('sDays').replaceChildren(...[1, 2, 3, 4, 5, 6, 0].map(i => h('label', {}, h('input', { type: 'checkbox', value: i, checked: true }), WEEK[i])));
+    $('sTimes').value = store.get('admin_times', localStorage) || '';
+    ['sFrom', 'sTo', 'sTimes'].forEach(id => $(id).addEventListener('input', previewSlots));
+    $('sDays').addEventListener('change', previewSlots);
+    $('sAdd').addEventListener('click', addSlots);
+    previewSlots();
+  })();
+
+  function parseTimes() {
+    const bad = [];
+    const times = [...new Set($('sTimes').value.split(/[\s,，、]+/).filter(Boolean).map(t => {
+      const m = t.match(/^(\d{1,2})(?::|：)?(\d{2})?$/);
+      if (!m || +m[1] > 23 || (m[2] && +m[2] > 59)) { bad.push(t); return null; }
+      return `${m[1].padStart(2, '0')}:${m[2] || '00'}`;
+    }).filter(Boolean))].sort();
+    return { times, bad };
+  }
+  function slotPlan() {
+    const from = $('sFrom').value, to = $('sTo').value;
+    const days = new Set([...$('sDays').querySelectorAll('input:checked')].map(i => +i.value));
+    const { times, bad } = parseTimes();
+    const dates = [];
+    if (from && to && from <= to) {
+      for (let d = new Date(from + 'T00:00:00'); d <= new Date(to + 'T00:00:00') && dates.length < 120; d.setDate(d.getDate() + 1)) {
+        if (days.has(d.getDay())) dates.push(`${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`);
+      }
+    }
+    return { dates, times, bad, slots: dates.flatMap(date => times.map(time => ({ date, time }))) };
+  }
+  function previewSlots() {
+    const p = slotPlan();
+    let t = '';
+    if (p.bad.length) t = `看不懂的時間：${p.bad.join('、')}（請寫成 14:00 這樣）`;
+    else if (!p.times.length) t = '請輸入時間';
+    else if (!p.dates.length) t = '日期範圍內沒有選到的星期';
+    else t = `將新增 ${p.dates.length} 天 × ${p.times.length} 個時間 = ${p.slots.length} 個時段（已存在的會自動略過）`;
+    $('sPreview').textContent = t;
+    $('sAdd').disabled = !!p.bad.length || !p.slots.length || p.slots.length > 300;
+  }
+  async function addSlots() {
+    const p = slotPlan();
+    if (!p.slots.length) return;
+    const btn = $('sAdd'); btn.disabled = true; btn.textContent = '新增中…';
+    try {
+      const out = await api('POST', '', { op: 'addSlots', slots: p.slots });
+      store.set('admin_times', $('sTimes').value, localStorage);
+      toast(`已新增 ${out.added} 個時段` + (out.skipped ? `，${out.skipped} 個原本就有` : ''));
+      await load('slots');
+    } catch (err) { toast(err.message, true); }
+    btn.textContent = '新增時段'; previewSlots();
+  }
+
+  function renderSlots() {
+    const list = $('slList');
+    if (!data.slots) return;
+    let rows = data.slots.filter(s => view.slots === 'all' || s.date >= today);
+    rows.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+    if (!rows.length) { list.replaceChildren(h('div', { class: 'empty', text: '還沒有時段，用上面的表單新增' })); return; }
+    const groups = new Map();
+    rows.forEach(s => { if (!groups.has(s.date)) groups.set(s.date, []); groups.get(s.date).push(s); });
+    list.replaceChildren(...[...groups].map(([date, items]) => h('div', { class: 'day' },
+      h('h3', { text: dayLabel(date) + `・可預約 ${items.filter(s => s.status === '可預約').length}／${items.length}` }),
+      h('div', { class: 'slots' }, items.map(slotChip)))));
+  }
+
+  function slotChip(s) {
+    const booked = s.status === '已預約';
+    const sel = h('select', { 'aria-label': `${s.date} ${s.time} 狀態`, class: 's-' + s.status },
+      ['可預約', '暫停', '已預約'].map(v => h('option', { value: v, selected: v === s.status, text: v })));
+    sel.addEventListener('change', async () => {
+      const next = sel.value;
+      if (booked && !confirm('這個時段已被預約。手動改狀態可能造成重複預約，建議到「預約」分頁取消該筆。\n仍要修改嗎？')) { sel.value = s.status; return; }
+      sel.disabled = true;
+      try { await api('POST', '', { op: 'setSlot', row: s.row, date: s.date, time: s.time, status: next }); s.status = next; toast(`${s.time} 已改為「${next}」`); renderSlots(); }
+      catch (err) { sel.value = s.status; toast(err.message, true); }
+      sel.disabled = false;
+    });
+    const del = h('button', { type: 'button', class: 'danger', disabled: booked, title: booked ? '已被預約，不能刪除' : '刪除', 'aria-label': `刪除 ${s.date} ${s.time}` }, '✕');
+    del.addEventListener('click', async () => {
+      if (!confirm(`刪除 ${s.date} ${s.time}？`)) return;
+      del.disabled = true;
+      try { await api('POST', '', { op: 'deleteSlot', row: s.row, date: s.date, time: s.time }); toast('已刪除'); await load('slots'); }
+      catch (err) { del.disabled = false; toast(err.message, true); }
+    });
+    return h('div', { class: 'slot' }, h('span', { class: 't', text: s.time }), sel, del);
+  }
+
+  /* ---------- 會員 ---------- */
+  function renderMembers() {
+    const list = $('mbList');
+    if (!data.members) return;
+    const q = view.search;
+    let rows = data.members.filter(m => (view.members === 'all' || m.status === '待聯繫') &&
+      (!q || (m.name + ' ' + m.lineId).toLowerCase().includes(q)));
+    rows.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    if (!rows.length) { list.replaceChildren(h('div', { class: 'empty', text: '沒有符合的會員' })); return; }
+    list.replaceChildren(h('p', { class: 'count', text: `共 ${rows.length} 位` }), ...rows.map(memberCard));
+  }
+
+  function memberCard(m) {
+    const opts = MEMBER_STATUSES.includes(m.status) ? MEMBER_STATUSES : [m.status, ...MEMBER_STATUSES];
+    const sel = h('select', { 'aria-label': `${m.name} 的狀態` }, opts.map(s => h('option', { value: s, selected: s === m.status, text: s })));
+    sel.addEventListener('change', () => save({ status: sel.value }, () => { m.status = sel.value; }, () => { sel.value = m.status; }));
+    const note = h('input', { type: 'text', value: m.ownerNote, placeholder: '老闆備註', maxlength: 300, 'aria-label': `${m.name} 的老闆備註` });
+    const commit = () => { if (note.value !== m.ownerNote) save({ ownerNote: note.value }, () => { m.ownerNote = note.value; }, () => {}); };
+    note.addEventListener('blur', commit);
+    note.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); note.blur(); } });
+
+    async function save(patch, ok, fail) {
+      try { await api('POST', '', { op: 'setMember', row: m.row, id: m.id, ...patch }); ok(); toast('已儲存'); if (patch.status && view.members === 'todo') renderMembers(); }
+      catch (err) { fail(); toast(err.message, true); }
+    }
+    const created = m.createdAt ? new Date(m.createdAt) : null;
+    return h('div', { class: 'mb' },
+      h('div', { class: 'head' },
+        h('div', {}, h('strong', { style: 'font-weight:500', text: m.name || '（未填姓名）' }), h('span', { class: 'meta', text: '　LINE ' + (m.lineId || '—') })),
+        h('span', { class: 'meta', text: created && !isNaN(created) ? `${created.getMonth() + 1}/${created.getDate()} 登記` : '' })),
+      h('div', { class: 'meta', text: [m.service && '想預約：' + m.service, m.note && '備註：' + m.note].filter(Boolean).join('・') }),
+      h('div', { class: 'ctl' }, sel, note));
+  }
+
+  /* ---------- 啟動 ---------- */
+  const saved = store.get('rm_pw');
+  if (saved) { password = saved; enter().then(() => { const t = store.get('admin_tab'); if (t && t !== 'bookings') switchTab(t); }); }
+})();
+</script>
+</body>
+</html>

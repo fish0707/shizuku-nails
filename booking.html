@@ -436,7 +436,7 @@ function nextMonth(){state.calMonth++;if(state.calMonth>11){state.calMonth=0;sta
 function selectDate(ds){state.selDate=ds;state.selTime=null;state.selSlotRow=null;renderCalendar();renderTimeSlots(ds);updateNextBtn()}
 
 function renderTimeSlots(ds){
-  const daySlots=state.slots.filter(s=>s.date===ds);
+  const daySlots=state.slots.filter(s=>s.date===ds&&s.status!=='暫停');
   const wrap=document.getElementById('slotsWrap'),grid=document.getElementById('slotGrid');
   if(daySlots.length===0){wrap.style.display='none';return}
   wrap.style.display='block';
