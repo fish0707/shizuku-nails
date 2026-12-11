@@ -127,30 +127,11 @@
     <div style="margin-top:24px;">
       <div class="sec-title">加購項目 <span style="font-size:12px;font-style:normal;letter-spacing:0;color:#9A8F84;">（可複選）</span></div>
       <div style="display:flex;flex-direction:column;gap:8px;">
-        <div class="addon-card" onclick="toggleAddon(this,'我家卸甲續作',{{n:removeOurs}})">
-          <div><p style="font-size:13px;color:#2C2824;">我家卸甲續作</p></div>
-          <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">+${{p:removeOurs}}</span><div class="addon-check"></div></div>
+        {{#bookingAddons}}<div class="addon-card" onclick="toggleAddon(this,'{{a:name}}',{{a:n}})">
+          <div><p style="font-size:13px;color:#2C2824;">{{a:name}}</p>{{?note}}<p style="font-size:11px;color:#9A8F84;">{{a:note}}</p>{{/?note}}</div>
+          <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">{{a:tag}}</span><div class="addon-check"></div></div>
         </div>
-        <div class="addon-card" onclick="toggleAddon(this,'他店卸甲續作',{{n:removeOther}})">
-          <div><p style="font-size:13px;color:#2C2824;">他店卸甲續作 <small style="color:#9A8F84;">難卸+${{p:removeHard}}</small></p></div>
-          <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">+${{p:removeOther}}</span><div class="addon-check"></div></div>
-        </div>
-        <div class="addon-card" onclick="toggleAddon(this,'調色',{{n:colorMix}})">
-          <div><p style="font-size:13px;color:#2C2824;">調色</p></div>
-          <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">+${{p:colorMix}}</span><div class="addon-check"></div></div>
-        </div>
-        <div class="addon-card" onclick="toggleAddon(this,'延甲（每指）',{{n:extension}})">
-          <div><p style="font-size:13px;color:#2C2824;">延甲</p><p style="font-size:11px;color:#9A8F84;">${{p:extension}}/指，最多兩指</p></div>
-          <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">+${{p:extension}}起</span><div class="addon-check"></div></div>
-        </div>
-        <div class="addon-card" onclick="toggleAddon(this,'上翹甲/甲型彎曲',{{n:curved}})">
-          <div><p style="font-size:13px;color:#2C2824;">上翹甲・甲型彎曲</p></div>
-          <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">+${{p:curved}}</span><div class="addon-check"></div></div>
-        </div>
-        <div class="addon-card" onclick="toggleAddon(this,'飾品/卸鑽',{{n:jewelry}})">
-          <div><p style="font-size:13px;color:#2C2824;">飾品・卸鑽</p><p style="font-size:11px;color:#9A8F84;">請於備註說明</p></div>
-          <div style="display:flex;align-items:center;gap:10px;"><span class="price-tag" style="font-size:15px;">${{p:jewelry}}/指</span><div class="addon-check"></div></div>
-        </div>
+        {{/bookingAddons}}
       </div>
     </div>
 

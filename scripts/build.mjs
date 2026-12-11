@@ -1,9 +1,9 @@
 /**
  * 網站建置：把網頁中的價格與服務項目代號換成 content/prices.json 的內容，輸出到 dist/
  *
- *   {{p:代號}}  → 1,600（千分位，前面自己寫 $）；代號為加購項目的 key
+ *   {{p:代號}}  → 1,600（千分位，前面自己寫 $）
  *   {{n:代號}}  → 1600（純數字，用在程式與結構化資料）
- *   {{p:min}} / {{n:max}} … → 服務項目的最低／最高價
+ *   可用代號只有 min / max（服務項目最低／最高價）與 repair（逾期單指補色）
  *   {{services:list}} → 「單色／漸層 $800，…，傳圖客製設計 $2,000 起」
  *
  *   {{#services}} … {{/services}}  每個服務項目重複一次，裡面可用：
@@ -12,14 +12,22 @@
  *     {{?image}}…{{/?image}}  {{?badge}}…{{/?badge}}  {{?from}}…{{/?from}}（有「起」才輸出）
  *     {{?desc}}…{{/?desc}}
  *
- * 服務項目可在後台新增／刪除，所以網頁裡不要用服務項目的代號寫死價格，一律用 {{#services}} 區塊。
+ *   {{#addonGroups}} … {{/addonGroups}}  每個加購分類一次：{{g:title}}、{{?last}}，裡面再用
+ *     {{#items}} … {{/items}} 每個項目一次
+ *   {{#bookingAddons}} … {{/bookingAddons}}  線上預約頁可勾選的加購
+ *   {{#addonItems}} … {{/addonItems}}  全部加購
+ *     加購欄位：{{a:name}} {{a:note}} {{a:price}} {{a:n}} {{a:key}}
+ *       {{a:display}}（$200／+$100／$100 / 指） {{a:tag}}（預約頁用：+$100／$100/指）
+ *       {{?note}}…{{/?note}}  {{?last}}…{{/?last}}（同一組最後一個）
+ *
+ * 服務項目與加購都可在後台新增／刪除，所以網頁裡不要用服務項目的代號寫死價格，一律用 {{#services}} 區塊。
  * Vercel 部署時執行（vercel.json 的 buildCommand）。有任何代號找不到就中止，Vercel 會保留上一版網站。
  * 本機預覽：node scripts/build.mjs 後開 dist/index.html
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validate, priceMap } from '../api/_lib/content.mjs';
+import { validate, priceMap, addonDisplay, addonTag } from '../api/_lib/content.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'dist');
@@ -43,37 +51,56 @@ export function contentFrom(raw) {
 
 const fmt = (n) => n.toLocaleString('en-US');
 
-function renderService(block, s, i, all) {
+// 展開 {{?旗標}}…{{/?旗標}}（由內而外，可巢狀），再換掉 {{前綴:欄位}}
+function fill(block, prefix, vals, flags, what) {
   let out = block;
-  for (let prev = null; prev !== out;) { // 由內而外展開（可巢狀）
+  for (let prev = null; prev !== out;) {
     prev = out;
-    out = out.replace(/\{\{\?(image|badge|from|desc)\}\}((?:(?!\{\{\?)[\s\S])*?)\{\{\/\?\1\}\}/g, (_, f, inner) => (s[f] ? inner : ''));
+    out = out.replace(/\{\{\?([a-z]+)\}\}((?:(?!\{\{\?)[\s\S])*?)\{\{\/\?\1\}\}/g, (m, f, inner) => {
+      if (!(f in flags)) throw new Error(`未知的${what}條件：${m.slice(0, 20)}`);
+      return flags[f] ? inner : '';
+    });
   }
-  const vals = {
-    name: s.name, desc: s.desc, price: fmt(s.price), n: String(s.price), image: s.image, badge: s.badge, key: s.key,
-    comma: i < all.length - 1 ? ',' : '', delay: (0.05 * (i + 1)).toFixed(2),
-  };
-  return out.replace(/\{\{s:([a-z]+)\}\}/g, (m, k) => {
-    if (!(k in vals)) throw new Error(`未知的服務欄位：${m}`);
+  return out.replace(new RegExp(`\\{\\{${prefix}:([a-z]+)\\}\\}`, 'g'), (m, k) => {
+    if (!(k in vals)) throw new Error(`未知的${what}欄位：${m}`);
     return vals[k];
   });
 }
 
+function renderService(block, s, i, all) {
+  const vals = {
+    name: s.name, desc: s.desc, price: fmt(s.price), n: String(s.price), image: s.image, badge: s.badge, key: s.key,
+    comma: i < all.length - 1 ? ',' : '', delay: (0.05 * (i + 1)).toFixed(2),
+  };
+  return fill(block, 's', vals, { image: s.image, badge: s.badge, from: s.from, desc: s.desc }, '服務');
+}
+
+function renderAddon(block, it, i, all) {
+  const vals = { name: it.name, note: it.note, price: fmt(it.price), n: String(it.price), key: it.key, display: addonDisplay(it), tag: addonTag(it) };
+  return fill(block, 'a', vals, { note: it.note, last: i === all.length - 1 }, '加購');
+}
+
+const each = (text, name, fn) => text.replace(new RegExp(`\\{\\{#${name}\\}\\}([\\s\\S]*?)\\{\\{/${name}\\}\\}`, 'g'), (_, block) => fn(block));
+
 export function render(text, content, where = '') {
   const { data, prices } = content;
-  let out = text.replace(/\{\{#services\}\}([\s\S]*?)\{\{\/services\}\}/g, (_, block) =>
-    data.services.map((s, i, all) => renderService(block, s, i, all)).join(''));
+  let out = each(text, 'services', (block) => data.services.map((s, i, all) => renderService(block, s, i, all)).join(''));
+  // {{#addonGroups}} 每個加購分類一次，裡面 {{g:title}}、{{#items}}…{{/items}}
+  out = each(out, 'addonGroups', (block) => data.addons.filter((g) => g.items.length).map((g, gi, groups) =>
+    fill(each(block, 'items', (ib) => g.items.map((it, i, all) => renderAddon(ib, it, i, all)).join('')),
+      'g', { title: g.title }, { last: gi === groups.length - 1 }, '加購分類')).join(''));
+  // {{#bookingAddons}} 線上預約頁可勾選的加購；{{#addonItems}} 全部加購
+  const bookable = data.addons.flatMap((g) => g.items).filter((it) => it.booking);
+  out = each(out, 'bookingAddons', (block) => bookable.map((it, i, all) => renderAddon(block, it, i, all)).join(''));
+  out = each(out, 'addonItems', (block) => data.addons.flatMap((g) => g.items).map((it, i, all) => renderAddon(block, it, i, all)).join(''));
   out = out.replace(/\{\{services:list\}\}/g, () =>
     data.services.map((s) => `${s.name} $${fmt(s.price)}${s.from ? ' 起' : ''}`).join('，'));
   const missing = new Set();
   out = out.replace(/\{\{([pn]):([A-Za-z0-9]+)\}\}/g, (_, kind, key) => {
-    if (!(key in prices)) {
-      missing.add(key);
-      return '';
-    }
+    if (!['min', 'max', 'repair'].includes(key)) { missing.add(key); return ''; }
     return kind === 'p' ? fmt(prices[key]) : String(prices[key]);
   });
-  if (missing.size) throw new Error(`${where} 找不到價格代號：${[...missing].join(', ')}`);
+  if (missing.size) throw new Error(`${where} 不能直接用的價格代號：${[...missing].join(', ')}（加購可能被刪除，請用 {{#addonGroups}} 等區塊）`);
   const leftover = out.match(/\{\{[#\/?a-z][^}]*\}\}/);
   if (leftover) throw new Error(`${where} 代號格式錯誤：${leftover[0]}`);
   return out;
@@ -112,8 +139,11 @@ function main() {
     builtAt: new Date().toISOString(),
     prices: content.prices,
     services: content.data.services.map(({ key, name, price, from }) => ({ key, name, price, from })),
+    addons: content.data.addons.flatMap((g) => g.items).map(({ key, name, price }) => ({ key, name, price })),
   };
   fs.writeFileSync(path.join(OUT, 'build-info.json'), JSON.stringify(info));
+  // 後台用同一份檢查與差異說明
+  fs.copyFileSync(path.join(ROOT, 'api', '_lib', 'content.mjs'), path.join(OUT, 'admin', 'content-lib.js'));
 
   console.log(`build ok: ${stats.files} files, ${content.data.services.length} services, rendered ${stats.rendered.join(', ')}`);
 }

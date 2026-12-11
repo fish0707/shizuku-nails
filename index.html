@@ -320,18 +320,9 @@
         <div class="line"></div><h3 class="section-title">Add-ons</h3><div class="line"></div>
       </div>
       <div style="background:#F9F8F6;border-radius:16px;padding:20px;border:1px solid rgba(212,203,192,.6);box-shadow:0 2px 12px rgba(44,40,36,.05);">
-        <p style="font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#7D6B5A;font-weight:500;margin-bottom:8px;">卸甲服務</p>
-        <div class="addon-row"><span style="color:#2C2824;">我家卸甲續作</span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">${{p:removeOurs}}</span></div>
-        <div class="addon-row"><span style="color:#2C2824;">他店卸甲續作 <small style="color:#9A8F84;">(難卸 +${{p:removeHard}})</small></span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">${{p:removeOther}}</span></div>
-        <div class="addon-row" style="margin-bottom:16px;"><span style="color:#2C2824;">我家單卸甲 <small style="color:#9A8F84;">(不接他店)</small></span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">${{p:removeOnly}}</span></div>
-        <p style="font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#7D6B5A;font-weight:500;margin-bottom:8px;">延甲 · 飾品</p>
-        <div class="addon-row"><span style="color:#2C2824;">延甲（最多兩指）</span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">${{p:extension}} / 指</span></div>
-        <div class="addon-row" style="margin-bottom:16px;"><span style="color:#2C2824;">卸鑽、飾品 <small style="color:#9A8F84;">(請事先告知)</small></span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">${{p:jewelry}} / 指</span></div>
-        <p style="font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#7D6B5A;font-weight:500;margin-bottom:8px;">特殊加購（勿自填）</p>
-        <div class="addon-row"><span style="color:#2C2824;">調色</span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">+${{p:colorMix}}</span></div>
-        <div class="addon-row"><span style="color:#2C2824;">上翹甲、甲型彎曲</span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">+${{p:curved}}</span></div>
-        <div class="addon-row" style="margin-bottom:16px;"><span style="color:#2C2824;">超短甲（指甲齊肉）</span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">+${{p:shortNail}}</span></div>
-        <p style="font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#7D6B5A;font-weight:500;margin-bottom:8px;">補甲政策</p>
+        {{#addonGroups}}<p style="font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#7D6B5A;font-weight:500;margin-bottom:8px;">{{g:title}}</p>
+        {{#items}}<div class="addon-row"{{?last}} style="margin-bottom:16px;"{{/?last}}><span style="color:#2C2824;">{{a:name}}{{?note}} <small style="color:#9A8F84;">({{a:note}})</small>{{/?note}}</span><span style="color:#6B5F54;font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:300;">{{a:display}}</span></div>
+        {{/items}}{{/addonGroups}}        <p style="font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#7D6B5A;font-weight:500;margin-bottom:8px;">補甲政策</p>
         <div style="background:rgba(242,237,231,.8);border-radius:8px;padding:12px 14px;">
           <p style="font-size:12px;color:#4A3F35;line-height:1.8;">施作後 <strong style="color:#6B5F54;">7 天內免費補</strong>（從施作當天起算）。<br/>前端磨損、缺角、掉落不在補甲範圍。<br/>逾 5 天：單指補色 ${{p:repair}}。</p>
         </div>

@@ -17,12 +17,8 @@ Shizuku.nails 雫 是台中市西區勤美商圈的私人美甲工作室，由�
 {{?desc}}- {{s:desc}}
 {{/?desc}}
 {{/services}}### 附加服務
-- 我家卸甲續作：${{p:removeOurs}}
-- 他店卸甲續作：${{p:removeOther}}（難卸 +${{p:removeHard}}）
-- 我家單卸甲：${{p:removeOnly}}
-- 延甲（最多兩指）：${{p:extension}}／指
-- 卸鑽、飾品：${{p:jewelry}}／指
-
+{{#addonItems}}- {{a:name}}：{{a:display}}{{?note}}（{{a:note}}）{{/?note}}
+{{/addonItems}}
 ## 常見問題
 
 **Q: Shizuku.nails 在台中哪裡？**

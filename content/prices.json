@@ -1,4 +1,5 @@
 {
+  "_說明": "網站價目。請從後台 /admin 的「價目」分頁修改：服務項目與加購都可新增、改名、刪除、排序；補甲政策的逾期單指補色在 repair。",
   "services": [
     {
       "key": "single",
@@ -46,77 +47,86 @@
       "badge": "Custom"
     }
   ],
-  "groups": [
+  "addons": [
     {
-      "title": "卸甲",
+      "title": "卸甲服務",
       "items": [
         {
           "key": "removeOurs",
-          "label": "我家卸甲續作",
-          "price": 200
+          "name": "我家卸甲續作",
+          "note": "",
+          "price": 200,
+          "show": "price",
+          "booking": true
         },
         {
           "key": "removeOther",
-          "label": "他店卸甲續作",
-          "price": 300
-        },
-        {
-          "key": "removeHard",
-          "label": "他店難卸加價",
-          "price": 150
+          "name": "他店卸甲續作",
+          "note": "難卸 +$150",
+          "price": 300,
+          "show": "price",
+          "booking": true
         },
         {
           "key": "removeOnly",
-          "label": "我家單卸甲",
-          "price": 400
+          "name": "我家單卸甲",
+          "note": "不接他店",
+          "price": 400,
+          "show": "price",
+          "booking": false
         }
       ]
     },
     {
-      "title": "延甲・飾品",
+      "title": "延甲 · 飾品",
       "items": [
         {
           "key": "extension",
-          "label": "延甲（每指）",
-          "price": 100
+          "name": "延甲（最多兩指）",
+          "note": "",
+          "price": 100,
+          "show": "finger",
+          "booking": true
         },
         {
           "key": "jewelry",
-          "label": "卸鑽、飾品（每指）",
-          "price": 50
+          "name": "卸鑽、飾品",
+          "note": "請事先告知",
+          "price": 50,
+          "show": "finger",
+          "booking": true
         }
       ]
     },
     {
-      "title": "特殊加購",
+      "title": "特殊加購（勿自填）",
       "items": [
         {
           "key": "colorMix",
-          "label": "調色",
-          "price": 100
+          "name": "調色",
+          "note": "",
+          "price": 100,
+          "show": "plus",
+          "booking": true
         },
         {
           "key": "curved",
-          "label": "上翹甲、甲型彎曲",
-          "price": 100
+          "name": "上翹甲、甲型彎曲",
+          "note": "",
+          "price": 100,
+          "show": "plus",
+          "booking": true
         },
         {
           "key": "shortNail",
-          "label": "超短甲（指甲齊肉）",
-          "price": 50
-        }
-      ]
-    },
-    {
-      "title": "補甲",
-      "items": [
-        {
-          "key": "repair",
-          "label": "逾期單指補色",
-          "price": 150
+          "name": "超短甲（指甲齊肉）",
+          "note": "",
+          "price": 50,
+          "show": "plus",
+          "booking": false
         }
       ]
     }
   ],
-  "_說明": "網站價目與服務項目，由後台 /admin 的「價目」分頁修改。services 是服務項目（可新增、改名、刪除、排序），groups 是加購等固定項目（只改價格）。部署時 scripts/build.mjs 會套用到網頁，代號說明見該檔開頭。"
+  "repair": 150
 }
