@@ -69,12 +69,8 @@
     "hasOfferCatalog": {
       "@type": "OfferCatalog", "name": "美甲服務項目",
       "itemListElement": [
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "單色漸層", "description": "含基礎保養，可跳色、鏡面、貓眼，細膩工藝呈現柔焦質感" }, "price": "{{n:single}}", "priceCurrency": "TWD" },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "法式美甲（無底色）", "description": "含基礎保養，鏡面、貓眼、法式三種風格，純淨俐落" }, "price": "{{n:frenchPlain}}", "priceCurrency": "TWD" },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "法式美甲（有底色）", "description": "含基礎保養，底色層次豐富的法式美甲" }, "price": "{{n:frenchColor}}", "priceCurrency": "TWD" },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "造型款設計", "description": "含基礎保養，依款式計價，不含延甲飾品" }, "price": "{{n:design}}", "priceCurrency": "TWD" },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "傳圖客製設計", "description": "依圖報價，延甲飾品另計，最多三款為限" }, "price": "{{n:custom}}", "priceCurrency": "TWD" }
-      ]
+        {{#services}}{ "@type": "Offer", "itemOffered": { "@type": "Service", "name": "{{s:name}}"{{?desc}}, "description": "{{s:desc}}"{{/?desc}} }, "price": "{{s:n}}", "priceCurrency": "TWD" }{{s:comma}}
+        {{/services}}      ]
     }
   }
   </script>
@@ -123,7 +119,7 @@
         "name": "Shizuku.nails 美甲費用是多少？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "單色漸層 ${{p:single}}，法式美甲（無底色）${{p:frenchPlain}}，法式美甲（有底色）${{p:frenchColor}}，造型款設計 ${{p:design}} 起，傳圖客製設計 ${{p:custom}} 起，所有項目皆含基礎保養。卸甲與延甲等附加服務另計。"
+          "text": "{{services:list}}，所有項目皆含基礎保養。卸甲與延甲等附加服務另計。"
         }
       },
       {
@@ -139,7 +135,7 @@
         "name": "台中法式美甲推薦哪家？",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Shizuku.nails 雫 是台中專業法式美甲工作室，位於西區勤美商圈附近，提供鏡面法式、貓眼法式等多種法式美甲款式，法式美甲（無底色）${{p:frenchPlain}} 起，含基礎保養，由美甲師 Lilca 主理。"
+          "text": "Shizuku.nails 雫 是台中專業法式美甲工作室，位於西區勤美商圈附近，提供經典法式、貓眼、鏡面等多種款式，服務價格 ${{p:min}} 起，含基礎保養，由美甲師 Lilca 主理。"
         }
       }
     ]
@@ -295,96 +291,25 @@
 
       <div style="display:flex;flex-direction:column;gap:16px;">
 
-        <!-- =========================================================
-             卡片 1｜單色漸層
-             圖片檔名：ombre.jpg
-             ========================================================= -->
-        <article class="service-card" data-animate style="transition-delay:0.05s">
-          <div class="card-thumb">
-            <img src="ombre.jpg" alt="台中單色漸層美甲 Shizuku.nails 雫" loading="lazy" onerror="this.style.opacity='0'">
-            <div class="card-badge"><span class="badge">Signature</span></div>
-          </div>
+        <!-- 服務卡片：由 content/prices.json 的 services 產生（後台「價目」分頁可新增、改名、刪除、排序） -->
+        {{#services}}<article class="service-card" data-animate style="transition-delay:{{s:delay}}s">
+          {{?image}}<div class="card-thumb">
+            <img src="{{s:image}}" alt="台中{{s:name}}美甲 Shizuku.nails 雫" loading="lazy" onerror="this.style.opacity='0'">
+            {{?badge}}<div class="card-badge"><span class="badge">{{s:badge}}</span></div>{{/?badge}}
+          </div>{{/?image}}
           <div style="padding:18px;">
-            <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;">
-              <h4 style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;color:#2C2824;letter-spacing:0.05em;">單色／漸層</h4>
-              <span style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:#6B5F54;">${{p:single}}</span>
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px;">
+              <h4 style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;color:#2C2824;letter-spacing:0.05em;">{{s:name}}</h4>
+              <span style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:#6B5F54;white-space:nowrap;">${{s:price}}{{?from}} 起{{/?from}}</span>
             </div>
-            <p style="font-size:12px;color:#9A8F84;line-height:1.7;margin-bottom:14px;">含基礎保養。可跳色／鏡面／貓眼，細膩工藝呈現柔焦質感，適合追求低調優雅的妳。</p>
+            {{?desc}}<p style="font-size:12px;color:#9A8F84;line-height:1.7;margin-bottom:14px;">{{s:desc}}</p>{{/?desc}}
             <div style="display:flex;gap:8px;">
               <a href="notice.html" class="btn-line" style="flex:1.2;">立即預約</a>
-              <a href="https://line.me/R/oaMessage/@949fqzap/?妳好，我想詢問關於 單色漸層美甲" class="btn-line" style="flex:1;background:#9A8F84;">LINE 詢問</a>
+              <a href="https://line.me/R/oaMessage/@949fqzap/?妳好，我想詢問關於 {{s:name}}" class="btn-line" style="flex:1;background:#9A8F84;">LINE 詢問</a>
             </div>
           </div>
         </article>
-
-        <!-- =========================================================
-             卡片 2｜法式美甲
-             圖片檔名：french.jpg
-             ========================================================= -->
-        <article class="service-card" data-animate style="transition-delay:0.1s">
-          <div class="card-thumb" style="background:linear-gradient(135deg,#C5BDB3,#A9A096);">
-            <img src="french.jpg" alt="台中法式美甲 Shizuku.nails 雫" loading="lazy" onerror="this.style.opacity='0'">
-            <div class="card-badge"><span class="badge">Classic</span></div>
-          </div>
-          <div style="padding:18px;">
-            <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;">
-              <h4 style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;color:#2C2824;letter-spacing:0.05em;">鏡面／貓眼／法式美甲</h4>
-              <div style="text-align:right;">
-                <div style="font-size:12px;color:#9A8F84;">無底色 <span style="font-family:'Cormorant Garamond',serif;font-size:18px;color:#6B5F54;font-weight:300;">${{p:frenchPlain}}</span></div>
-                <div style="font-size:12px;color:#9A8F84;">有底色 <span style="font-family:'Cormorant Garamond',serif;font-size:18px;color:#6B5F54;font-weight:300;">${{p:frenchColor}}</span></div>
-              </div>
-            </div>
-            <p style="font-size:12px;color:#9A8F84;line-height:1.7;margin-bottom:14px;">含基礎保養。鏡面、貓眼、法式三種風格，無底色純淨俐落，有底色層次更豐富。</p>
-            <div style="display:flex;gap:8px;">
-              <a href="notice.html" class="btn-line" style="flex:1.2;">立即預約</a>
-              <a href="https://line.me/R/oaMessage/@949fqzap/?妳好，我想詢問關於 法式美甲" class="btn-line" style="flex:1;background:#9A8F84;">LINE 詢問</a>
-            </div>
-          </div>
-        </article>
-
-        <!-- =========================================================
-             卡片 3｜造型款設計
-             圖片檔名：design.jpg
-             ========================================================= -->
-        <article class="service-card" data-animate style="transition-delay:0.15s">
-          <div class="card-thumb" style="background:linear-gradient(135deg,#B8AFA5,#9E938A);">
-            <img src="design.jpg" alt="台中造型款美甲設計 Shizuku.nails 雫" loading="lazy" onerror="this.style.opacity='0'">
-            <div class="card-badge"><span class="badge">Popular</span></div>
-          </div>
-          <div style="padding:18px;">
-            <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;">
-              <h4 style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;color:#2C2824;letter-spacing:0.05em;">造型款設計</h4>
-              <span style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:#6B5F54;">${{p:design}} 起</span>
-            </div>
-            <p style="font-size:12px;color:#9A8F84;line-height:1.7;margin-bottom:14px;">含基礎保養，依款式計價，不含延甲・飾品。</p>
-            <div style="display:flex;gap:8px;">
-              <a href="notice.html" class="btn-line" style="flex:1.2;">立即預約</a>
-              <a href="https://line.me/R/oaMessage/@949fqzap/?妳好，我想詢問關於 造型款美甲設計" class="btn-line" style="flex:1;background:#9A8F84;">LINE 詢問</a>
-            </div>
-          </div>
-        </article>
-
-        <!-- =========================================================
-             卡片 4｜傳圖客製設計
-             圖片檔名：care.jpg
-             ========================================================= -->
-        <article class="service-card" data-animate style="transition-delay:0.2s">
-          <div class="card-thumb" style="background:linear-gradient(135deg,#A8A09A,#8E8680);">
-            <img src="care.jpg" alt="台中傳圖客製美甲設計 Shizuku.nails 雫" loading="lazy" onerror="this.style.opacity='0'">
-            <div class="card-badge"><span class="badge">Custom</span></div>
-          </div>
-          <div style="padding:18px;">
-            <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px;">
-              <h4 style="font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;color:#2C2824;letter-spacing:0.05em;">傳圖客製設計</h4>
-              <span style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:#6B5F54;">${{p:custom}} 起</span>
-            </div>
-            <p style="font-size:12px;color:#9A8F84;line-height:1.7;margin-bottom:14px;">依圖報價，延甲・飾品另計。最多三款為限，為你量身打造專屬指尖。</p>
-            <div style="display:flex;gap:8px;">
-              <a href="notice.html" class="btn-line" style="flex:1.2;">立即預約</a>
-              <a href="https://line.me/R/oaMessage/@949fqzap/?妳好，我想詢問關於 傳圖客製美甲設計" class="btn-line" style="flex:1;background:#9A8F84;">LINE 詢問</a>
-            </div>
-          </div>
-        </article>
+        {{/services}}
 
       </div>
     </section>
@@ -560,12 +485,8 @@
         <label class="form-label" for="f_service">想預約的服務 *</label>
         <select class="form-input" id="f_service" name="service" required>
           <option value="" disabled selected>請選擇服務項目</option>
-          <option value="單色漸層 ${{p:single}}">單色漸層 ${{p:single}}</option>
-          <option value="法式美甲（無底色）${{p:frenchPlain}}">法式美甲（無底色）${{p:frenchPlain}}</option>
-          <option value="法式美甲（有底色）${{p:frenchColor}}">法式美甲（有底色）${{p:frenchColor}}</option>
-          <option value="造型款設計 ${{p:design}}起">造型款設計 ${{p:design}}起</option>
-          <option value="傳圖客製設計 ${{p:custom}}起">傳圖客製設計 ${{p:custom}}起</option>
-          <option value="尚未決定">尚未決定，想先詢問</option>
+          {{#services}}<option value="{{s:name}} ${{s:price}}{{?from}}起{{/?from}}">{{s:name}} ${{s:price}}{{?from}}起{{/?from}}</option>
+          {{/services}}          <option value="尚未決定">尚未決定，想先詢問</option>
         </select>
       </div>
       <div><label class="form-label" for="f_note">備註</label><textarea class="form-input" id="f_note" name="note" rows="2" placeholder="例：想加延甲、有特殊甲型等…" style="resize:none;"></textarea></div>

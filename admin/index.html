@@ -122,6 +122,23 @@
   .dlg-body{padding:4px 16px 14px;overflow-y:auto}
   .dlg-foot{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
   .mb .ctl{grid-template-columns:120px 1fr auto}
+  /* 服務項目編輯 */
+  .svc-row{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+  .svc-row.changed{background:linear-gradient(90deg,#FBF3E2,transparent 70%);margin:0 -16px;padding:14px 16px;border-left:3px solid #C9A24B}
+  .svc-thumb{width:92px;height:92px;padding:0;border-radius:10px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:#EFE8DF;color:var(--muted);font-size:12px}
+  .svc-thumb img{width:100%;height:100%;object-fit:cover}
+  .svc-thumb small{position:absolute;left:0;right:0;bottom:0;background:rgba(44,40,36,.55);color:#fff;font-size:11px;padding:2px 0}
+  .svc-fields{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .svc-line{display:grid;grid-template-columns:1fr 120px;gap:8px;align-items:end}
+  .svc-f{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--ink-2);min-width:0}
+  .svc-check{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2)}
+  .svc-ops{display:flex;gap:4px;justify-content:flex-end}
+  .svc-ops button{padding:5px 9px}
+  @media (max-width:600px){ .svc-row{grid-template-columns:72px 1fr} .svc-thumb{width:72px;height:72px} .svc-line{grid-template-columns:1fr 96px} .svc-line:last-child{grid-template-columns:1fr} .svc-ops{justify-content:flex-start} }
+  .img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+  .img-opt{padding:0;border-radius:10px;overflow:hidden;aspect-ratio:1;border:2px solid transparent}
+  .img-opt.on{border-color:var(--accent)}
+  .img-opt img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
 </head>
 <body>
@@ -224,7 +241,7 @@
     <!-- 價目 -->
     <section id="tab-prices" role="tabpanel" class="hidden">
       <div class="card">
-        <p class="hint" style="margin:0">改完按「發布」，約 1 分鐘後首頁、預約頁、預約表單與 Google／AI 看到的價格會一起更新。</p>
+        <p class="hint" style="margin:0">服務項目可以改名、新增、刪除、換照片；改完按最下面的「發布」，約 1 分鐘後首頁、預約頁、預約表單與 Google／AI 看到的內容會一起更新。</p>
       </div>
       <div id="prForm"></div>
       <div class="card" id="prActions" style="position:sticky;bottom:12px;display:none">
@@ -291,6 +308,12 @@
     </div>
     <div class="dlg-foot"><button type="button" data-close>完成</button><button type="button" class="primary" id="bdCopy" style="flex:1">複製訊息</button></div>
   </div>
+</dialog>
+
+<!-- 服務照片 -->
+<dialog id="imgDialog" aria-label="選擇服務照片">
+  <div class="dlg-head"><strong>選擇照片</strong><button type="button" class="small" data-close>關閉</button></div>
+  <div class="dlg-body" id="imgBody" style="padding-top:12px"></div>
 </dialog>
 
 <!-- 新增會員 -->
@@ -694,17 +717,10 @@
   }
 
   /* ---------- 手動預約 ---------- */
-  const SERVICES = [
-    ['單色／漸層', 'single'],
-    ['鏡面／貓眼／法式美甲（無底色）', 'frenchPlain'],
-    ['鏡面／貓眼／法式美甲（有底色）', 'frenchColor'],
-    ['造型款設計', 'design'],
-    ['傳圖客製設計', 'custom'],
-  ];
   let livePrices = null;
   async function getPrices() {
     if (livePrices) return livePrices;
-    try { const r = await fetch('/build-info.json', { cache: 'no-store' }); livePrices = (await r.json()).prices || {}; } catch { livePrices = {}; }
+    try { const info = await (await fetch('/build-info.json', { cache: 'no-store' })).json(); livePrices = { services: info.services || [] }; } catch { livePrices = { services: [] }; }
     return livePrices;
   }
   const bk = { member: null, memberMap: new Map() };
@@ -769,7 +785,7 @@
     const prices = await getPrices();
     $('bfService').replaceChildren(
       h('option', { value: '', text: '請選擇服務' }),
-      ...SERVICES.map(([name, key]) => h('option', { value: name, 'data-price': prices[key] || '', text: name + (prices[key] ? `　$${prices[key].toLocaleString()}` : '') })),
+      ...prices.services.map(sv => h('option', { value: sv.name, 'data-price': sv.price, text: `${sv.name}　$${sv.price.toLocaleString()}${sv.from ? ' 起' : ''}` })),
       h('option', { value: '__custom', text: '其他（自行輸入）' }));
   }
   $('bfService').addEventListener('change', () => {
@@ -914,7 +930,12 @@
   }
 
   /* ---------- 價目 ---------- */
-  const price = { data: null, sha: null, inputs: new Map() };
+  const BUILTIN_IMAGES = ['ombre.jpg', 'french.jpg', 'design.jpg', 'care.jpg', 'hero.jpg'];
+  const MAX_SERVICES = 12;
+  const UNSAFE = /[<>&"'\\{}#%`]/;
+  const price = { data: null, sha: null, inputs: new Map(), services: [], orig: [], previews: new Map() };
+  const clone = v => JSON.parse(JSON.stringify(v));
+  const imgSrc = p => price.previews.get(p) || ('/' + p);
 
   async function contentApi(method, query, body) {
     const res = await fetch('/api/admin/content' + (query ? '?' + query : ''), {
@@ -933,6 +954,7 @@
     try {
       const out = await contentApi('GET');
       price.data = out.data; price.sha = out.sha;
+      price.orig = clone(out.data.services); price.services = clone(out.data.services);
       renderPriceForm();
     } catch (err) {
       $('prForm').replaceChildren(h('div', { class: 'msg err', text: err.message }));
@@ -942,60 +964,204 @@
 
   function renderPriceForm() {
     price.inputs.clear();
-    $('prForm').replaceChildren(...price.data.groups.map(g => h('div', { class: 'card' },
+    const svcCard = h('div', { class: 'card', id: 'svcCard' });
+    $('prForm').replaceChildren(svcCard, ...price.data.groups.map(g => h('div', { class: 'card' },
       h('strong', { style: 'font-weight:500', text: g.title }),
       ...g.items.map(it => {
         const inp = h('input', { type: 'number', inputmode: 'numeric', min: 0, max: 99999, step: 1, value: it.price, 'aria-label': it.label, style: 'max-width:130px;text-align:right' });
         inp.addEventListener('input', updatePriceChanges);
         price.inputs.set(it.key, { inp, item: it });
-        return h('div', { class: 'addon', style: 'display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)' },
+        return h('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)' },
           h('span', { text: it.label }), h('span', { style: 'display:flex;align-items:center;gap:6px' }, '$', inp));
       }))));
+    renderServices();
     $('prActions').style.display = '';
     updatePriceChanges();
   }
 
+  /* 服務項目：可改名、改價、說明、照片、排序、新增、刪除 */
+  function renderServices() {
+    const list = price.services;
+    const box = $('svcCard');
+    const addBtn = h('button', { type: 'button', class: 'small primary', disabled: list.length >= MAX_SERVICES, onclick: addService }, '＋ 新增服務項目');
+    box.replaceChildren(
+      h('div', { class: 'toolbar' }, h('strong', { style: 'font-weight:500', text: `服務項目（${list.length}）` }), addBtn),
+      h('p', { class: 'hint', text: '名稱、價格、說明會顯示在首頁服務卡片、線上預約和預約表單。可以用 ↑↓ 調整順序。' }),
+      ...list.map((s, i) => serviceRow(s, i, list.length)));
+  }
+
+  function serviceRow(s, i, n) {
+    const field = (label, el) => h('label', { class: 'svc-f' }, h('span', { text: label }), el);
+    const bind = (el, key, conv = v => v) => { el.addEventListener('input', () => { s[key] = conv(el.type === 'checkbox' ? el.checked : el.value); updatePriceChanges(); }); return el; };
+    const name = bind(h('input', { type: 'text', value: s.name, maxlength: 30, placeholder: '例如 貓眼／鏡面', 'aria-label': '服務名稱' }), 'name');
+    const pr = bind(h('input', { type: 'number', inputmode: 'numeric', min: 0, max: 99999, step: 1, value: s.price, 'aria-label': `${s.name} 價格`, style: 'text-align:right' }), 'price', v => v === '' ? NaN : Number(v));
+    const from = bind(h('input', { type: 'checkbox', checked: s.from, style: 'width:auto' }), 'from');
+    const desc = bind(h('input', { type: 'text', value: s.desc, maxlength: 120, placeholder: '例如 含基礎保養，細膩柔焦質感', 'aria-label': `${s.name} 說明` }), 'desc');
+    const badge = bind(h('input', { type: 'text', value: s.badge, maxlength: 16, placeholder: '例如 Classic（可留空）', 'aria-label': `${s.name} 英文標籤` }), 'badge');
+    const thumb = h('button', { type: 'button', class: 'svc-thumb', title: '換照片', 'aria-label': `${s.name} 的照片，點一下更換`, onclick: () => openImagePicker(s) },
+      s.image ? h('img', { src: imgSrc(s.image), alt: '' }) : h('span', { text: '無照片' }), h('small', { text: '換照片' }));
+    const move = (d) => { const l = price.services; [l[i], l[i + d]] = [l[i + d], l[i]]; renderServices(); updatePriceChanges(); };
+    const del = () => {
+      if (price.services.length <= 1) return toast('至少要保留 1 個服務項目', true);
+      if (!confirm(`刪除「${s.name || '未命名'}」？\n按「發布」後才會從網站上移除。`)) return;
+      price.services.splice(i, 1); renderServices(); updatePriceChanges();
+    };
+    return h('div', { class: 'svc-row', 'data-key': s.key },
+      thumb,
+      h('div', { class: 'svc-fields' },
+        h('div', { class: 'svc-line' }, field('名稱', name), field('價格 $', pr)),
+        h('label', { class: 'svc-check' }, from, '價格後面加「起」（依款式計價）'),
+        field('說明', desc),
+        h('div', { class: 'svc-line' }, field('英文標籤', badge),
+          h('span', { class: 'svc-ops' },
+            h('button', { type: 'button', class: 'small', disabled: i === 0, 'aria-label': '往上移', onclick: () => move(-1) }, '↑'),
+            h('button', { type: 'button', class: 'small', disabled: i === n - 1, 'aria-label': '往下移', onclick: () => move(1) }, '↓'),
+            h('button', { type: 'button', class: 'small danger', onclick: del }, '刪除')))));
+  }
+
+  function addService() {
+    if (price.services.length >= MAX_SERVICES) return;
+    const key = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    price.services.push({ key, name: '', price: 0, from: false, desc: '含基礎保養。', image: '', badge: '' });
+    renderServices(); updatePriceChanges();
+    const rows = $('svcCard').querySelectorAll('.svc-row');
+    const last = rows[rows.length - 1];
+    last.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    last.querySelector('input').focus();
+  }
+
+  /* 照片：從網站現有照片挑，或上傳新照片（先存進網站，發布後才會換上） */
+  function openImagePicker(s) {
+    const dlg = $('imgDialog');
+    const pick = (path) => { s.image = path; dlg.close(); renderServices(); updatePriceChanges(); };
+    const used = [...new Set([...price.orig, ...price.services].map(x => x.image).filter(p => p && !BUILTIN_IMAGES.includes(p)))];
+    const opts = [...BUILTIN_IMAGES, ...used].map(p => h('button', { type: 'button', class: 'img-opt' + (p === s.image ? ' on' : ''), onclick: () => pick(p) }, h('img', { src: imgSrc(p), alt: p })));
+    const file = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', class: 'hidden' });
+    const status = h('p', { class: 'hint' });
+    file.addEventListener('change', async () => {
+      const f = file.files && file.files[0];
+      if (!f) return;
+      status.textContent = '處理中…';
+      try {
+        const dataUrl = await shrinkImage(f);
+        status.textContent = '上傳中…';
+        const out = await contentApi('POST', '', { op: 'upload', image: dataUrl });
+        price.previews.set(out.path, dataUrl);
+        toast('照片已上傳，按「發布」後會換上');
+        pick(out.path);
+      } catch (err) { status.textContent = ''; toast(err.message, true); }
+      file.value = '';
+    });
+    $('imgBody').replaceChildren(
+      h('p', { class: 'hint', style: 'margin:0 0 10px', text: `幫「${s.name || '這個服務'}」選一張照片` }),
+      h('div', { class: 'img-grid' }, opts),
+      h('div', { style: 'display:flex;gap:8px;margin-top:12px;flex-wrap:wrap' },
+        h('button', { type: 'button', class: 'primary', onclick: () => file.click() }, '上傳新照片'),
+        h('button', { type: 'button', onclick: () => pick('') }, '不要照片')),
+      file, status);
+    dlg.showModal();
+  }
+
+  function shrinkImage(f) {
+    return new Promise((resolve, reject) => {
+      if (f.size > 15 * 1024 * 1024) return reject(new Error('照片太大（超過 15 MB）'));
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, 1200 / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+        const ctx = c.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(img.src);
+        let q = 0.85, out = c.toDataURL('image/jpeg', q);
+        while (out.length > 900 * 1024 && q > 0.5) { q -= 0.1; out = c.toDataURL('image/jpeg', q); }
+        resolve(out);
+      };
+      img.onerror = () => reject(new Error('讀不到這張照片，請換 JPG 或 PNG'));
+      img.src = URL.createObjectURL(f);
+    });
+  }
+
+  function serviceProblem() {
+    const names = new Set();
+    for (const s of price.services) {
+      const n = (s.name || '').trim();
+      if (!n) return '有服務項目還沒填名稱';
+      if (names.has(n)) return `服務名稱「${n}」重複了`;
+      names.add(n);
+      if (UNSAFE.test(n) || UNSAFE.test(s.desc || '')) return `「${n}」的名稱或說明不能有 < > & " ' \\ { } # % 這些符號`;
+      if (!Number.isInteger(s.price) || s.price < 0 || s.price > 99999) return `「${n}」的價格請輸入 0–99999 的整數`;
+      if (s.badge && !/^[A-Za-z][A-Za-z ]*$/.test(s.badge.trim())) return `「${n}」的英文標籤只能用英文字母`;
+    }
+    return null;
+  }
+
+  function serviceChanges() {
+    const out = [];
+    const before = new Map(price.orig.map(s => [s.key, s]));
+    const now = new Set(price.services.map(s => s.key));
+    for (const s of price.services) {
+      const o = before.get(s.key);
+      if (!o) { out.push(`新增「${s.name || '未命名'}」$${(s.price || 0).toLocaleString()}`); continue; }
+      if (o.name !== s.name.trim()) out.push(`改名「${o.name}」→「${s.name.trim()}」`);
+      if (o.price !== s.price) out.push(`${s.name} $${o.price.toLocaleString()} → $${Number.isInteger(s.price) ? s.price.toLocaleString() : '?'}`);
+      const f = [['desc', '說明'], ['image', '照片'], ['badge', '標籤'], ['from', '「起」']].filter(([k]) => String(o[k]).trim() !== String(s[k]).trim()).map(x => x[1]);
+      if (f.length) out.push(`${s.name} 的${f.join('、')}`);
+    }
+    for (const o of price.orig) if (!now.has(o.key)) out.push(`刪除「${o.name}」`);
+    const order = l => l.filter(s => before.has(s.key) && now.has(s.key)).map(s => s.key).join();
+    if (order(price.orig) !== order(price.services)) out.push('調整順序');
+    return out;
+  }
+
   function priceChanges() {
     const changes = [], values = {};
-    let bad = null;
+    let bad = serviceProblem();
     for (const [key, { inp, item }] of price.inputs) {
       const v = inp.value.trim();
       const n = Number(v);
       const ok = v !== '' && Number.isInteger(n) && n >= 0 && n <= 99999;
       inp.style.borderColor = !ok ? 'var(--err)' : (n !== item.price ? '#C9A24B' : '');
-      if (!ok) { bad = bad || item.label; continue; }
+      if (!ok) { bad = bad || `「${item.label}」請輸入 0–99999 的整數`; continue; }
       values[key] = n;
-      if (n !== item.price) changes.push({ label: item.label, from: item.price, to: n });
+      if (n !== item.price) changes.push(`${item.label} $${item.price.toLocaleString()} → $${n.toLocaleString()}`);
     }
-    return { changes, values, bad };
+    return { changes: [...serviceChanges(), ...changes], values, bad };
   }
 
   function updatePriceChanges() {
     const { changes, bad } = priceChanges();
-    $('prChanges').textContent = bad ? `「${bad}」請輸入 0–99999 的整數`
-      : changes.length ? '將修改：' + changes.map(c => `${c.label} $${c.from.toLocaleString()} → $${c.to.toLocaleString()}`).join('、')
-      : '尚未修改';
+    // 服務項目有改的欄位標黃框
+    const before = new Map(price.orig.map(s => [s.key, s]));
+    document.querySelectorAll('#svcCard .svc-row').forEach(row => {
+      const s = price.services.find(x => x.key === row.dataset.key); const o = before.get(row.dataset.key);
+      row.classList.toggle('changed', !o || JSON.stringify(o) !== JSON.stringify({ ...s, name: s.name.trim(), desc: s.desc.trim(), badge: s.badge.trim() }));
+    });
+    $('prChanges').textContent = bad ? bad : changes.length ? '將修改：' + changes.join('、') : '尚未修改';
+    $('prChanges').style.color = bad ? 'var(--err)' : '';
     $('prPublish').disabled = !!bad || !changes.length;
     $('prReset').disabled = !changes.length;
   }
 
-  $('prReset').addEventListener('click', () => { renderPriceForm(); });
+  $('prReset').addEventListener('click', () => { if (confirm('放棄所有還沒發布的修改？')) { price.services = clone(price.orig); renderPriceForm(); } });
 
   $('prPublish').addEventListener('click', async () => {
     const { changes, values, bad } = priceChanges();
     if (bad || !changes.length) return;
-    if (!confirm('確定發布以下價格？\n\n' + changes.map(c => `${c.label}：$${c.from.toLocaleString()} → $${c.to.toLocaleString()}`).join('\n') + '\n\n約 1 分鐘後網站會更新。')) return;
+    if (!confirm('確定發布以下修改？\n\n' + changes.join('\n') + '\n\n約 1 分鐘後網站會更新。')) return;
     const btn = $('prPublish');
     btn.disabled = true; btn.textContent = '發布中…';
     show($('prStatus'), 'info', '正在儲存…');
+    const services = price.services.map(s => ({ key: s.key, name: s.name.trim(), price: s.price, from: !!s.from, desc: s.desc.trim(), image: s.image, badge: s.badge.trim() }));
     try {
-      const out = await contentApi('POST', '', { prices: values, sha: price.sha });
+      const out = await contentApi('POST', '', { services, prices: values, sha: price.sha });
       for (const [key, { item }] of price.inputs) item.price = values[key];
-      // 重新讀取以取得新的版本號（下次發布才不會衝突）
+      price.services = services; price.orig = clone(services);
       contentApi('GET').then(r => { price.sha = r.sha; }).catch(() => {});
-      updatePriceChanges();
+      renderPriceForm();
       loadPriceHistory();
-      waitForLive(out.commit, values);
+      livePrices = null;
+      waitForLive(out.commit, values, services);
     } catch (err) {
       show($('prStatus'), 'err', '發布失敗：' + err.message);
       if (err.code === 'conflict') loadPrices();
@@ -1003,9 +1169,10 @@
     btn.textContent = '發布';
   });
 
-  async function waitForLive(commit, values) {
+  async function waitForLive(commit, values, services) {
     show($('prStatus'), 'info', '已儲存，網站更新中（約 1 分鐘）…');
     const started = Date.now();
+    const sig = l => JSON.stringify((l || []).map(s => [s.key, s.name, s.price, s.from]));
     while (Date.now() - started < 4 * 60 * 1000) {
       await new Promise(r => setTimeout(r, 6000));
       try {
@@ -1013,8 +1180,8 @@
         if (r.ok) {
           const info = await r.json();
           const live = (commit && info.commit === commit) ||
-            Object.entries(values).every(([k, v]) => info.prices && info.prices[k] === v);
-          if (live) { show($('prStatus'), 'info', '✓ 新價格已上線'); toast('新價格已上線'); return; }
+            (sig(info.services) === sig(services) && Object.entries(values).every(([k, v]) => info.prices && info.prices[k] === v));
+          if (live) { show($('prStatus'), 'info', '✓ 已上線'); toast('網站已更新'); return; }
         }
       } catch {}
     }
@@ -1037,14 +1204,16 @@
             const oldMap = {};
             old.data.groups.forEach(g => g.items.forEach(it => { oldMap[it.key] = it.price; }));
             for (const [key, { inp }] of price.inputs) if (key in oldMap) inp.value = oldMap[key];
+            price.services = clone(old.data.services).map(s => ({ desc: '', image: '', badge: '', from: false, ...s }));
+            renderServices();
             updatePriceChanges();
-            toast(`已載入 ${when} 的價格，確認後按「發布」`);
+            toast(`已載入 ${when} 的內容，確認後按「發布」`);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           } catch (err) { toast(err.message, true); }
           btn.disabled = false;
         });
         return h('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)' },
-          h('div', {}, h('div', { style: 'color:var(--ink-2)', text: c.message }), h('div', { text: when })), btn);
+          h('div', { style: 'min-width:0' }, h('div', { style: 'color:var(--ink-2);word-break:break-all', text: c.message }), h('div', { text: when })), btn);
       }));
     } catch (err) {
       box.textContent = '讀取紀錄失敗：' + err.message;

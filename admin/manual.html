@@ -44,7 +44,7 @@
 <div class="wrap">
   <a class="back" href="/admin">← 回店家後台</a>
   <h1>後台使用手冊<small>Shizuku.nails 雫 店家後台・預約・時段・會員・價目・LINE 選單</small></h1>
-  <nav class="toc" aria-label="目錄"><strong>目錄</strong><ol><li><a href="#s1">登入與畫面總覽</a></li><li><a href="#s2">日常作業流程</a></li><li><a href="#s3">預約：查看與改狀態</a></li><li><a href="#s4">幫客人手動預約</a></li><li><a href="#s5">時段：月曆開放與排休</a></li><li><a href="#s6">會員：新增、搜尋與備註</a></li><li><a href="#s7">價目：修改與還原</a></li><li><a href="#s8">LINE 圖文選單：編輯與發布</a></li><li><a href="#s9">常見狀況與處理方式</a></li></ol></nav>
+  <nav class="toc" aria-label="目錄"><strong>目錄</strong><ol><li><a href="#s1">登入與畫面總覽</a></li><li><a href="#s2">日常作業流程</a></li><li><a href="#s3">預約：查看與改狀態</a></li><li><a href="#s4">幫客人手動預約</a></li><li><a href="#s5">時段：月曆開放與排休</a></li><li><a href="#s6">會員：新增、搜尋與備註</a></li><li><a href="#s7">價目：服務項目與價格</a></li><li><a href="#s8">LINE 圖文選單：編輯與發布</a></li><li><a href="#s9">常見狀況與處理方式</a></li></ol></nav>
   <article><h2 id="s1">登入與畫面總覽</h2>
 <p>店家後台集中管理預約、時段、會員、價目與官方 LINE 選單，手機和電腦都能用。所有修改會直接寫進預約試算表或網站，不需要再去改程式。</p>
 <p><strong>後台網址</strong>：<a href="https://shizuku-nails.vercel.app/admin">https://shizuku-nails.vercel.app/admin</a>（建議加到手機主畫面或書籤）</p>
@@ -306,32 +306,50 @@
 <figure><img src="/admin/manual/11-member-form.jpg" alt="新增會員視窗" loading="lazy" /><figcaption>新增會員視窗</figcaption></figure>
 
 <p><strong>幫會員預約</strong>：卡片上的「預約」按鈕，步驟同「幫客人手動預約」。</p>
-<h2 id="s7">價目：修改與還原</h2>
-<p>改價格後按「發布」，約 1 分鐘後首頁、預約頁、預約表單，以及 Google 與 AI 讀到的價格會一起更新。</p>
-<p><strong>修改價格</strong></p>
+<h2 id="s7">價目：服務項目與價格</h2>
+<p>「價目」分頁可以改服務項目（名稱、價格、說明、照片、順序，也能新增或刪除）和加購項目的價格；改完按「發布」，約 1 分鐘後首頁服務卡片、線上預約、預約表單，以及 Google 與 AI 讀到的內容會一起更新。</p>
+<p><strong>修改服務項目</strong></p>
 <ol>
-<li>打開「價目」分頁，共 15 個項目：服務 5 項、卸甲 4 項、延甲飾品 2 項、特殊加購 3 項、補甲 1 項。</li>
-<li>直接改數字，只能輸入 0–99999 的整數。改過的格子會變成黃框，下方列出「將修改：單色 $1,600 → $1,650」。</li>
-<li>改錯了按「還原」，回到目前網站上的價格。</li>
-<li>確認無誤按「發布」，確認視窗會再列一次修改內容。</li>
-<li>等畫面顯示「✓ 新價格已上線」，就完成了。</li>
+<li>打開「價目」分頁，最上面是「服務項目」，每一項都有名稱、價格、說明、英文標籤和照片。</li>
+<li>直接改文字或數字；有改過的項目左側會出現黃色線條。</li>
+<li>依款式計價的服務，勾選「價格後面加『起』」。</li>
+<li>用「↑」「↓」調整在網站上的順序；按「刪除」移除這一項（按發布後才會從網站拿掉）。</li>
+<li>名稱和說明不能用 &lt; &gt; &amp; " ' \ { } # % 這些符號；最多 12 個服務項目。</li>
 </ol>
-<figure><img src="/admin/manual/12-prices.jpg" alt="改過的價格會變成黃框" loading="lazy" /><figcaption>改過的價格會變成黃框</figcaption></figure>
+<figure><img src="/admin/manual/12-prices.jpg" alt="服務項目：每一項都可以改名稱、價格、說明、照片與順序" loading="lazy" /><figcaption>服務項目：每一項都可以改名稱、價格、說明、照片與順序</figcaption></figure>
+
+<p><strong>新增服務項目</strong></p>
+<ol>
+<li>按「＋ 新增服務項目」，最下面會多一列空白的項目。</li>
+<li>填名稱、價格、說明。</li>
+<li>點左邊的照片框選照片：可以選網站現有的照片、按「上傳新照片」從手機相簿選，或選「不要照片」。上傳的照片會自動縮小，按發布後才會出現在網站上。</li>
+</ol>
+<figure><img src="/admin/manual/16-service-photo.jpg" alt="點照片框：選現有照片、上傳新照片或不要照片" loading="lazy" /><figcaption>點照片框：選現有照片、上傳新照片或不要照片</figcaption></figure>
+
+<p><strong>修改加購價格</strong></p>
+<p>卸甲、延甲・飾品、特殊加購、補甲在服務項目下方，只能改價格；改過的格子會變成黃框。</p>
+<p><strong>發布</strong></p>
+<ol>
+<li>畫面下方會列出「將修改：…」，確認無誤按「發布」，確認視窗會再列一次。</li>
+<li>等畫面顯示「✓ 已上線」就完成了。</li>
+<li>改錯了還沒發布，按「還原」放棄修改。</li>
+</ol>
 <figure><img src="/admin/manual/13-price-publish.jpg" alt="下方列出將修改的內容，確認後按「發布」" loading="lazy" /><figcaption>下方列出將修改的內容，確認後按「發布」</figcaption></figure>
 
-<p><strong>還原舊價格</strong></p>
+<p><strong>還原舊版本</strong></p>
 <ol>
 <li>捲到下方「修改紀錄」，每次發布都有一筆，寫著改了哪些項目。</li>
-<li>在想回到的版本按「載入」，當時的價格會填回上方表格。</li>
+<li>在想回到的版本按「載入」，當時的服務項目與價格會填回上方。</li>
 <li>確認後按「發布」。</li>
 </ol>
-<figure><img src="/admin/manual/14-price-history.jpg" alt="修改紀錄：按「載入」可填回當時的價格" loading="lazy" /><figcaption>修改紀錄：按「載入」可填回當時的價格</figcaption></figure>
+<figure><img src="/admin/manual/14-price-history.jpg" alt="修改紀錄：按「載入」可填回當時的內容" loading="lazy" /><figcaption>修改紀錄：按「載入」可填回當時的內容</figcaption></figure>
 
 <p><strong>注意</strong></p>
 <ul>
 <li>超過 4 分鐘還沒顯示上線，請重新整理首頁確認，仍未更新再聯絡網站管理員。</li>
 <li>出現「GitHub 金鑰無效或已過期」代表發布用的金鑰到期（約一年一次），請聯絡網站管理員更換。</li>
-<li>手動預約選服務時帶入的金額，也是這裡的價格。</li>
+<li>手動預約選服務時，清單和金額就是這裡發布後的服務項目。</li>
+<li>已經成立的預約不會因為改名或刪除服務而改變。</li>
 </ul>
 <h2 id="s8">LINE 圖文選單：編輯與發布</h2>
 <p>圖文選單是客人打開官方 LINE 聊天室時，下方出現的大按鈕區；在後台改好按「發布到官方 LINE」，客人那邊會立即更新。</p>

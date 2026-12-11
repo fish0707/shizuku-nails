@@ -108,57 +108,19 @@
     <div class="sec-title">選擇服務</div>
     <div style="display:flex;flex-direction:column;gap:10px;">
 
-      <div class="svc-card" onclick="selectService(this,'單色／漸層',{{n:single}},null)">
-        <img src="ombre.jpg" class="svc-thumb" alt="單色漸層" onerror="this.style.display='none'">
+      <!-- 服務項目：由 content/prices.json 的 services 產生 -->
+      {{#services}}<div class="svc-card" onclick="selectService(this,'{{s:name}}',{{s:n}},null)">
+        {{?image}}<img src="{{s:image}}" class="svc-thumb" alt="{{s:name}}" onerror="this.style.display='none'">{{/?image}}
         <div style="flex:1;">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
-            <span style="font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:400;color:#2C2824;">單色／漸層</span>
-            <span class="price-tag">${{p:single}}</span>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px;">
+            <span style="font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:400;color:#2C2824;">{{s:name}}</span>
+            <span class="price-tag" style="white-space:nowrap;">${{s:price}}{{?from}}起{{/?from}}</span>
           </div>
-          <p style="font-size:11px;color:#9A8F84;line-height:1.6;">含基礎保養・可跳色／鏡面／貓眼</p>
+          {{?desc}}<p style="font-size:11px;color:#9A8F84;line-height:1.6;">{{s:desc}}</p>{{/?desc}}
         </div>
         <div class="svc-radio"></div>
       </div>
-
-      <div class="svc-card" onclick="selectService(this,'鏡面／貓眼／法式美甲',0,'french')">
-        <img src="french.jpg" class="svc-thumb" alt="法式美甲" onerror="this.style.display='none'">
-        <div style="flex:1;">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
-            <span style="font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:400;color:#2C2824;">鏡面／貓眼／法式美甲</span>
-            <span class="price-tag">${{p:frenchPlain}}起</span>
-          </div>
-          <p style="font-size:11px;color:#9A8F84;line-height:1.6;">含基礎保養・約 2 小時</p>
-          <div class="sub-option" id="subFrench" style="display:none;">
-            <div class="sub-btn" onclick="selectSub(event,'無底色',{{n:frenchPlain}})">無底色 ${{p:frenchPlain}}</div>
-            <div class="sub-btn" onclick="selectSub(event,'有底色',{{n:frenchColor}})">有底色 ${{p:frenchColor}}</div>
-          </div>
-        </div>
-        <div class="svc-radio"></div>
-      </div>
-
-      <div class="svc-card" onclick="selectService(this,'造型款設計',{{n:design}},null)">
-        <img src="design.jpg" class="svc-thumb" alt="造型款設計" onerror="this.style.display='none'">
-        <div style="flex:1;">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
-            <span style="font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:400;color:#2C2824;">造型款設計</span>
-            <span class="price-tag">${{p:design}}起</span>
-          </div>
-          <p style="font-size:11px;color:#9A8F84;line-height:1.6;">含基礎保養，依款式計價，不含延甲・飾品</p>
-        </div>
-        <div class="svc-radio"></div>
-      </div>
-
-      <div class="svc-card" onclick="selectService(this,'傳圖客製設計',{{n:custom}},null)">
-        <img src="care.jpg" class="svc-thumb" alt="傳圖客製設計" onerror="this.style.display='none'">
-        <div style="flex:1;">
-          <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px;">
-            <span style="font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:400;color:#2C2824;">傳圖客製設計</span>
-            <span class="price-tag">${{p:custom}}起</span>
-          </div>
-          <p style="font-size:11px;color:#9A8F84;line-height:1.6;">依圖報價，延甲・飾品另計，最多三款為限</p>
-        </div>
-        <div class="svc-radio"></div>
-      </div>
+      {{/services}}
 
     </div>
 
