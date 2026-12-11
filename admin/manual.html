@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>後台使用手冊</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{--bg:#F2EDE7;--card:#FBFAF8;--ink:#2C2824;--ink-2:#4A3F35;--muted:#9A8F84;--line:#E2D9CE;--accent:#6B5F54;--brand:#4A3F35}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:16px}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.8 "Noto Sans TC",system-ui,sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 90px}
+  .back{font-size:13px;color:var(--accent);text-decoration:none}
+  h1{font:400 28px/1.2 "Cormorant Garamond","Noto Sans TC",serif;letter-spacing:.06em;margin:10px 0 0;color:var(--accent)}
+  h1 small{display:block;font:500 12px "Noto Sans TC",sans-serif;letter-spacing:.1em;color:var(--muted);margin-top:8px}
+  nav.toc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin:18px 0}
+  nav.toc strong{font-weight:500;font-size:13px;color:var(--muted)}
+  nav.toc ol{margin:6px 0 0;padding-left:20px;columns:2;column-gap:24px}
+  nav.toc a{color:var(--ink-2);text-decoration:none} nav.toc a:hover{text-decoration:underline}
+  @media (max-width:560px){nav.toc ol{columns:1}}
+  article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 20px 20px}
+  h2{font-size:19px;font-weight:700;color:var(--ink-2);margin:34px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+  article h2:first-child{border-top:0;margin-top:14px}
+  p{margin:8px 0} strong{font-weight:700;color:var(--ink-2)}
+  a{color:var(--accent)}
+  ul,ol{padding-left:22px;margin:6px 0} li{margin:3px 0}
+  li.task{list-style:none;position:relative} li.task::before{content:"☐";position:absolute;left:-20px;color:var(--accent)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px;display:block;overflow-x:auto}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#EFE8DF;font-weight:500;white-space:nowrap}
+  code{background:#EFE8DF;border-radius:5px;padding:1px 6px;font-size:.92em}
+  figure{margin:14px auto 18px;max-width:390px;text-align:center}
+  figure img{width:100%;height:auto;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(44,40,36,.08);background:#fff}
+  figcaption{font-size:12.5px;color:var(--muted);margin-top:6px}
+  .note{font-size:12.5px;color:var(--muted);margin-top:16px}
+  .top{position:fixed;right:16px;bottom:16px;background:var(--brand);color:#fff;border-radius:999px;padding:8px 14px;font-size:13px;text-decoration:none;box-shadow:0 4px 14px rgba(44,40,36,.2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/admin">← 回店家後台</a>
+  <h1>後台使用手冊<small>Shizuku.nails 雫 店家後台・預約・時段・會員・價目・LINE 選單</small></h1>
+  <nav class="toc" aria-label="目錄"><strong>目錄</strong><ol><li><a href="#s1">登入與畫面總覽</a></li><li><a href="#s2">日常作業流程</a></li><li><a href="#s3">預約：查看與改狀態</a></li><li><a href="#s4">幫客人手動預約</a></li><li><a href="#s5">時段：月曆開放與排休</a></li><li><a href="#s6">會員：新增、搜尋與備註</a></li><li><a href="#s7">價目：修改與還原</a></li><li><a href="#s8">LINE 圖文選單：編輯與發布</a></li><li><a href="#s9">常見狀況與處理方式</a></li></ol></nav>
+  <article><h2 id="s1">登入與畫面總覽</h2>
+<p>店家後台集中管理預約、時段、會員、價目與官方 LINE 選單，手機和電腦都能用。所有修改會直接寫進預約試算表或網站，不需要再去改程式。</p>
+<p><strong>後台網址</strong>：<a href="https://shizuku-nails.vercel.app/admin">https://shizuku-nails.vercel.app/admin</a>（建議加到手機主畫面或書籤）</p>
+<p><strong>登入</strong></p>
+<ol>
+<li>打開後台網址，輸入後台密碼，按「登入」。</li>
+<li>同一個瀏覽器分頁關掉前都會保持登入；按右上角「登出」即可登出。</li>
+<li>密碼錯誤會顯示「密碼錯誤」，請確認大小寫。密碼只給老闆本人，不要傳給客人或貼在群組。</li>
+</ol>
+<figure><img src="/admin/manual/01-login.jpg" alt="登入畫面" loading="lazy" /><figcaption>登入畫面</figcaption></figure>
+
+<p><strong>分頁一覽</strong></p>
+<table>
+<thead>
+<tr>
+<th>分頁</th>
+<th>用來做什麼</th>
+<th>多久看一次</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>預約</td>
+<td>看客人預約、確認、標記完成或取消、手動新增預約</td>
+<td>每天</td>
+</tr>
+<tr>
+<td>時段</td>
+<td>用月曆開放／暫停可預約時間、排休</td>
+<td>每週</td>
+</tr>
+<tr>
+<td>會員</td>
+<td>從官網登記的客人名單、新增會員、寫備註</td>
+<td>有新登記時</td>
+</tr>
+<tr>
+<td>價目</td>
+<td>修改網站上的價格</td>
+<td>調價時</td>
+</tr>
+<tr>
+<td>LINE 圖文選單</td>
+<td>換官方 LINE 下方的選單圖與按鈕</td>
+<td>換活動時</td>
+</tr>
+</tbody>
+</table>
+<p>客人在官網預約時，老闆的 LINE 會收到「新預約通知」，裡面的連結會直接打開後台。</p>
+<h2 id="s2">日常作業流程</h2>
+<p>每天花 5 分鐘處理預約，每週花 10 分鐘開下週時段，就能讓官網預約保持正確。</p>
+<p><strong>每天</strong></p>
+<ul>
+<li class="task">打開「預約」→「待確認」，逐筆用 LINE 跟客人確認，確認後把狀態改成「已確認」</li>
+<li class="task">看「即將到來」確認今天和明天的客人</li>
+<li class="task">服務完成的預約改成「已完成」</li>
+<li class="task">客人改期或取消 → 狀態改成「取消」（時段會自動放回可預約）</li>
+</ul>
+<p><strong>每週</strong></p>
+<ul>
+<li class="task">到「時段」月曆，把下週要上班的時間開放</li>
+<li class="task">休假日按「這天空檔全部暫停」</li>
+<li class="task">到「會員」→「待聯繫」，聯繫新登記的客人，改狀態並寫老闆備註</li>
+</ul>
+<p><strong>不定期</strong></p>
+<ul>
+<li class="task">調價 → 「價目」分頁修改後發布</li>
+<li class="task">換活動或季節主題 → 「LINE 圖文選單」換圖</li>
+</ul>
+<h2 id="s3">預約：查看與改狀態</h2>
+<p>每筆預約都有一個狀態，改狀態就是在跟客人「對帳」；改成「取消」時，那個時段會自動放回可預約。</p>
+<p><strong>篩選按鈕</strong></p>
+<ul>
+<li><strong>即將到來</strong>：今天以後、未取消的預約，依日期排序（預設）</li>
+<li><strong>待確認</strong>：還沒跟客人確認的預約</li>
+<li><strong>過去</strong>：今天以前的預約，最新的在上面</li>
+<li><strong>全部</strong>：所有預約</li>
+</ul>
+<figure><img src="/admin/manual/02-bookings.jpg" alt="預約分頁：上方篩選，下方依日期列出預約" loading="lazy" /><figcaption>預約分頁：上方篩選，下方依日期列出預約</figcaption></figure>
+
+<p>每張預約卡片顯示：時間、客人姓名、服務與加購、預估金額、LINE ID（按「複製」可以貼到 LINE 搜尋）、手機（點了可以直接撥打）、備註與預約碼。</p>
+<figure><img src="/admin/manual/03-booking-card.jpg" alt="一張預約卡片：狀態在左下角的下拉選單修改" loading="lazy" /><figcaption>一張預約卡片：狀態在左下角的下拉選單修改</figcaption></figure>
+
+<p><strong>狀態說明</strong></p>
+<table>
+<thead>
+<tr>
+<th>狀態</th>
+<th>意思</th>
+<th>什麼時候改</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>待確認</td>
+<td>客人在官網送出，老闆還沒確認</td>
+<td>自動（新預約）</td>
+</tr>
+<tr>
+<td>已確認</td>
+<td>已用 LINE 跟客人確認</td>
+<td>確認後</td>
+</tr>
+<tr>
+<td>已完成</td>
+<td>服務做完了</td>
+<td>服務結束後</td>
+</tr>
+<tr>
+<td>取消</td>
+<td>客人取消、改期或沒來；時段會自動放回可預約</td>
+<td>客人通知時</td>
+</tr>
+</tbody>
+</table>
+<p><strong>改狀態</strong>：在卡片下方的下拉選單直接選，畫面下方出現「已改為…」就是存好了。選「取消」會先跳出確認視窗。</p>
+<p><strong>客人要改期時</strong>：先把舊預約改成「取消」，再用下一節的「幫客人預約」建立新的時間。</p>
+<p>資料沒有更新時，按右上「重新整理」。</p>
+<h2 id="s4">幫客人手動預約</h2>
+<p>客人用 LINE 或電話約時間時，由老闆在後台直接建立預約；建立後該時段會變成已預約，其他客人在官網就訂不到。</p>
+<p><strong>從哪裡開始</strong>（三個入口都是同一個視窗）</p>
+<ul>
+<li>「預約」分頁右上「＋ 新增預約」</li>
+<li>「時段」月曆點某一天 → 「＋ 幫客人預約」，或空時段旁的「幫客人預約」（日期和時間會自動帶入）</li>
+<li>「會員」分頁卡片上的「預約」（客人資料會自動帶入）</li>
+</ul>
+<p><strong>步驟</strong></p>
+<ol>
+<li><strong>從會員帶入</strong>（可略過）：輸入姓名或 LINE ID，從建議清單選人，姓名和 LINE ID 會自動填好。</li>
+<li><strong>客人資料</strong>：姓名必填；LINE ID、手機建議填。</li>
+<li><strong>日期與時間</strong>：時間選單會列出當天的時段。
+   - 一般時段直接選。
+   - 「暫停中，仍可預約」：客人看不到，但老闆可以用。
+   - 「已預約」的選不到。
+   - 沒有想要的時間 → 選「其他時間…」自己填。</li>
+<li><strong>服務</strong>：選好後金額會自動帶入「價目」設定的價格；有加購請寫在「加購」並自己調整金額。不在清單上的服務選「其他（自行輸入）」。</li>
+<li><strong>狀態</strong>：已經跟客人說好選「已確認」（預設），還在等客人回覆選「待確認」。</li>
+<li><strong>加入會員名單</strong>：沒有從會員帶入時可勾選，客人會同時加入會員（狀態「已預約」）。從會員帶入時，會員狀態會自動改成「已預約」。</li>
+<li>按「建立預約」。</li>
+</ol>
+<figure><img src="/admin/manual/04-book-form.jpg" alt="幫客人預約：從會員帶入後，選日期、時間、服務" loading="lazy" /><figcaption>幫客人預約：從會員帶入後，選日期、時間、服務</figcaption></figure>
+
+<p><strong>傳訊息給客人</strong></p>
+<p>建立後畫面會顯示預約碼和一段寫好的訊息。按「複製訊息」，貼到官方 LINE 傳給客人。客人回覆「預約確認 預約碼」，就會自動收到帶有地址與注意事項的確認卡片。</p>
+<figure><img src="/admin/manual/05-book-done.jpg" alt="建立完成：按「複製訊息」貼到 LINE 給客人" loading="lazy" /><figcaption>建立完成：按「複製訊息」貼到 LINE 給客人</figcaption></figure>
+
+<p><strong>系統會擋下的情況</strong></p>
+<ul>
+<li>同一個時間已經有未取消的預約 → 顯示「…已經有 ○○ 的預約」，請換時間。</li>
+<li>姓名、日期、時間、服務沒填 → 顯示「請填寫：…」。</li>
+</ul>
+<p>老闆自己建的預約不會再推播「新預約通知」給老闆，來源會記為「後台手動新增」。</p>
+<h2 id="s5">時段：月曆開放與排休</h2>
+<p>客人在官網只能預約「可預約」的時段，所以老闆要先在月曆開放時間；手動預約的時間選單也是讀這裡的時段。</p>
+<p><strong>看月曆</strong></p>
+<ul>
+<li>上方「‹ ›」切換月份，「本月」回到這個月。</li>
+<li>每格列出當天的時段：綠色＝可預約、黃色＝已預約（顯示客人名字）、灰色＝暫停。手機上以小圓點顯示。</li>
+<li>過去的日子會變灰，只能查看。</li>
+</ul>
+<figure><img src="/admin/manual/06-calendar.jpg" alt="月曆：綠點可預約、黃點已預約、灰點暫停（手機版）" loading="lazy" /><figcaption>月曆：綠點可預約、黃點已預約、灰點暫停（手機版）</figcaption></figure>
+
+<p><strong>點某一天，下方會出現這天的所有時段</strong></p>
+<table>
+<thead>
+<tr>
+<th>想做的事</th>
+<th>怎麼做</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>開放一個時間</td>
+<td>點「＋ 14:00」這類按鈕（會列出你最常開的時間）</td>
+</tr>
+<tr>
+<td>開放其他時間</td>
+<td>在「其他時間」輸入，例如 <code>10:30 15:00</code>，按 Enter 或「新增」</td>
+</tr>
+<tr>
+<td>暫時不給客人約</td>
+<td>該時段的下拉選單改成「暫停」</td>
+</tr>
+<tr>
+<td>整天休息</td>
+<td>按「這天空檔全部暫停」；要恢復按「這天空檔全部開放」</td>
+</tr>
+<tr>
+<td>刪除時段</td>
+<td>按「刪除」；已預約的時段不能刪，要先到「預約」把該筆改成取消</td>
+</tr>
+<tr>
+<td>幫客人約這個時間</td>
+<td>按空時段旁的「幫客人預約」</td>
+</tr>
+</tbody>
+</table>
+<figure><img src="/admin/manual/07-day-panel.jpg" alt="點某一天：每個時段可改狀態、刪除或幫客人預約" loading="lazy" /><figcaption>點某一天：每個時段可改狀態、刪除或幫客人預約</figcaption></figure>
+<figure><img src="/admin/manual/08-day-off.jpg" alt="休假日：按「這天空檔全部暫停」後，三個時段都變成暫停" loading="lazy" /><figcaption>休假日：按「這天空檔全部暫停」後，三個時段都變成暫停</figcaption></figure>
+
+<p>時間可以寫成 <code>14:00</code>、<code>1400</code> 或 <code>14</code>，用空白或逗號分開可一次輸入多個。</p>
+<p><strong>批次新增（一次開很多天）</strong></p>
+<ol>
+<li>點月曆下方「批次新增（一次設定很多天）」展開。</li>
+<li>選開始與結束日期，勾選要上班的星期幾。</li>
+<li>輸入時間，例如 <code>11:00, 14:00, 17:00</code>。</li>
+<li>確認提示「將新增 N 天 × N 個時間」，按「新增時段」。已經有的時段會自動略過，不會重複。</li>
+</ol>
+<figure><img src="/admin/manual/09-batch.jpg" alt="批次新增：選日期範圍、星期與時間" loading="lazy" /><figcaption>批次新增：選日期範圍、星期與時間</figcaption></figure>
+
+<p>一次最多新增 300 個時段。「時段外」標籤代表那筆預約是老闆用自訂時間建立的，不佔用任何時段。</p>
+<h2 id="s6">會員：新增、搜尋與備註</h2>
+<p>會員名單收集在官網填表登記的客人，以及老闆在後台新增的客人；「待聯繫」代表還沒回覆的新登記。</p>
+<p><strong>查看與搜尋</strong></p>
+<ul>
+<li>「待聯繫」只顯示還沒聯繫的客人（預設）；「全部」顯示所有人。</li>
+<li>搜尋框輸入姓名或 LINE ID，會從<strong>全部</strong>會員裡找，不受上面篩選影響。</li>
+</ul>
+<figure><img src="/admin/manual/10-members.jpg" alt="會員分頁：狀態下拉選單、老闆備註、預約按鈕" loading="lazy" /><figcaption>會員分頁：狀態下拉選單、老闆備註、預約按鈕</figcaption></figure>
+
+<p><strong>會員狀態</strong></p>
+<table>
+<thead>
+<tr>
+<th>狀態</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>待聯繫</td>
+<td>剛在官網登記，還沒回覆</td>
+</tr>
+<tr>
+<td>已聯繫</td>
+<td>已經用 LINE 聯繫過</td>
+</tr>
+<tr>
+<td>已預約</td>
+<td>已經約好時間（幫會員預約時會自動改成這個）</td>
+</tr>
+<tr>
+<td>已完成</td>
+<td>已來做過服務</td>
+</tr>
+<tr>
+<td>取消/封鎖</td>
+<td>不再聯繫的客人</td>
+</tr>
+</tbody>
+</table>
+<p><strong>老闆備註</strong>：在卡片右側的備註欄輸入，例如「指甲薄、喜歡裸色」，按 Enter 或點別處就自動儲存。</p>
+<p><strong>新增會員</strong></p>
+<ol>
+<li>按右上「＋ 新增會員」。</li>
+<li>填姓名（必填）、LINE ID、手機、想做的服務、備註、老闆備註；狀態預設「已聯繫」。</li>
+<li>按「新增會員」；或按「新增並預約」，新增後直接開啟預約視窗並帶入這位會員。</li>
+</ol>
+<figure><img src="/admin/manual/11-member-form.jpg" alt="新增會員視窗" loading="lazy" /><figcaption>新增會員視窗</figcaption></figure>
+
+<p><strong>幫會員預約</strong>：卡片上的「預約」按鈕，步驟同「幫客人手動預約」。</p>
+<h2 id="s7">價目：修改與還原</h2>
+<p>改價格後按「發布」，約 1 分鐘後首頁、預約頁、預約表單，以及 Google 與 AI 讀到的價格會一起更新。</p>
+<p><strong>修改價格</strong></p>
+<ol>
+<li>打開「價目」分頁，共 15 個項目：服務 5 項、卸甲 4 項、延甲飾品 2 項、特殊加購 3 項、補甲 1 項。</li>
+<li>直接改數字，只能輸入 0–99999 的整數。改過的格子會變成黃框，下方列出「將修改：單色 $1,600 → $1,650」。</li>
+<li>改錯了按「還原」，回到目前網站上的價格。</li>
+<li>確認無誤按「發布」，確認視窗會再列一次修改內容。</li>
+<li>等畫面顯示「✓ 新價格已上線」，就完成了。</li>
+</ol>
+<figure><img src="/admin/manual/12-prices.jpg" alt="改過的價格會變成黃框" loading="lazy" /><figcaption>改過的價格會變成黃框</figcaption></figure>
+<figure><img src="/admin/manual/13-price-publish.jpg" alt="下方列出將修改的內容，確認後按「發布」" loading="lazy" /><figcaption>下方列出將修改的內容，確認後按「發布」</figcaption></figure>
+
+<p><strong>還原舊價格</strong></p>
+<ol>
+<li>捲到下方「修改紀錄」，每次發布都有一筆，寫著改了哪些項目。</li>
+<li>在想回到的版本按「載入」，當時的價格會填回上方表格。</li>
+<li>確認後按「發布」。</li>
+</ol>
+<figure><img src="/admin/manual/14-price-history.jpg" alt="修改紀錄：按「載入」可填回當時的價格" loading="lazy" /><figcaption>修改紀錄：按「載入」可填回當時的價格</figcaption></figure>
+
+<p><strong>注意</strong></p>
+<ul>
+<li>超過 4 分鐘還沒顯示上線，請重新整理首頁確認，仍未更新再聯絡網站管理員。</li>
+<li>出現「GitHub 金鑰無效或已過期」代表發布用的金鑰到期（約一年一次），請聯絡網站管理員更換。</li>
+<li>手動預約選服務時帶入的金額，也是這裡的價格。</li>
+</ul>
+<h2 id="s8">LINE 圖文選單：編輯與發布</h2>
+<p>圖文選單是客人打開官方 LINE 聊天室時，下方出現的大按鈕區；在後台改好按「發布到官方 LINE」，客人那邊會立即更新。</p>
+<p><strong>進入</strong>：後台上方「LINE 圖文選單」；用同一組後台密碼。上方「目前線上的選單」會顯示正在使用的版本，並自動載入到下方編輯器。</p>
+<figure><img src="/admin/manual/15-richmenu.jpg" alt="LINE 圖文選單編輯頁：上方是目前線上的選單，點預覽格子可編輯" loading="lazy" /><figcaption>LINE 圖文選單編輯頁：上方是目前線上的選單，點預覽格子可編輯</figcaption></figure>
+
+<p><strong>編輯步驟</strong></p>
+<ol>
+<li><strong>版型</strong>：大（6 格、4 格、2 格、左1右2、1+2）或小（3 格、2 格、1 格）。大版型佔半個螢幕，按鈕較多。</li>
+<li><strong>圖片</strong>：
+   - 「自動產生」：設定背景色、文字色、分隔線，字體選明體（優雅）或黑體（清楚），每格的標題與英文小字會自動排版。
+   - 「上傳自己的圖片」：JPG 或 PNG，1 MB 以內，建議尺寸 2500 × 1686 px；尺寸不同會自動裁切置中。</li>
+<li><strong>每一格的動作</strong>：點預覽圖上的格子編輯。
+   - 「開啟網址」：可直接選常用頁面（線上預約、服務價目、作品集、交通資訊、預約須知、常見問題、官網首頁），或貼上其他網址。
+   - 「幫客人傳送一段文字」：例如「我想預約」，客人按下後會自動傳出這段文字。</li>
+<li><strong>選單列文字</strong>：聊天室下方顯示的字，最多 14 字，必填，例如「選單」。可勾選「打開聊天室時自動展開選單」。</li>
+<li>按「發布到官方 LINE」，確認視窗會顯示要更新的官方帳號名稱，確認是 Shizuku.nails 雫 再按確定。</li>
+<li>看到「✓ 已發布！」就完成了。沒有立即看到新選單時，請關閉聊天室再重新打開。</li>
+</ol>
+<p><strong>注意</strong></p>
+<ul>
+<li>如果出現「這個選單不是由本後台建立，發布後會被取代」，代表目前的選單是在 LINE 官方帳號後台設定的；在這裡發布後會改用本後台的選單。</li>
+<li>之後請統一在這裡改選單，不要同時在 LINE 官方帳號後台設定，以免互相覆蓋。</li>
+</ul>
+<h2 id="s9">常見狀況與處理方式</h2>
+<p>大部分狀況按「重新整理」或重新登入就能解決；畫面上的紅色訊息會寫明原因。</p>
+<table>
+<thead>
+<tr>
+<th>狀況</th>
+<th>原因</th>
+<th>處理方式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>手動預約時「這天沒有空的時段」</td>
+<td>時間選單只列出月曆上這天開放的時段，這天沒有開放</td>
+<td>先到「時段」開放，或選「其他時間…」自己填</td>
+</tr>
+<tr>
+<td>客人說官網看不到時間</td>
+<td>那天沒開時段，或時段是「暫停」、「已預約」</td>
+<td>到「時段」月曆確認並開放</td>
+</tr>
+<tr>
+<td>時段「刪除」按不下去</td>
+<td>時段已被預約</td>
+<td>先到「預約」把該筆改成「取消」</td>
+</tr>
+<tr>
+<td>「已經有 ○○ 的預約」</td>
+<td>同一時間已有預約</td>
+<td>換時間，或先取消舊預約</td>
+</tr>
+<tr>
+<td>「登入已失效」或「密碼錯誤」</td>
+<td>密碼輸錯或密碼已更換</td>
+<td>重新登入</td>
+</tr>
+<tr>
+<td>「預約系統尚未接通」、「連不到預約系統」</td>
+<td>預約試算表暫時連不上</td>
+<td>等幾分鐘再重新整理，持續發生請聯絡網站管理員</td>
+</tr>
+<tr>
+<td>「GitHub 金鑰無效或已過期」</td>
+<td>價目發布用的金鑰到期</td>
+<td>聯絡網站管理員更換</td>
+</tr>
+<tr>
+<td>改完沒有看到更新</td>
+<td>畫面還沒重新讀取</td>
+<td>按「重新整理」</td>
+</tr>
+</tbody>
+</table>
+<p><strong>使用原則</strong></p>
+<ul>
+<li>預約、時段、會員請一律在後台改，不要直接編輯 Google 試算表的欄位順序或標題。</li>
+<li>後台密碼只給老闆本人；密碼外洩或要更換，請聯絡網站管理員。</li>
+<li>任何金鑰、密碼都不要貼在 LINE 或群組裡。</li>
+</ul>
+<p><strong>網站管理員</strong>：Digimate 數位夥伴。遇到沒列在這裡的狀況，請截圖紅色訊息一起傳過來。</p></article>
+  <p class="note">手冊中的截圖使用測試資料，客人姓名與電話皆為示範用。</p>
+</div>
+<a class="top" href="#">↑ 回到頂端</a>
+</body>
+</html>

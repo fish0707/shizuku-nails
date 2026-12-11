@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>後台使用手冊</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root{--bg:#F2EDE7;--card:#FBFAF8;--ink:#2C2824;--ink-2:#4A3F35;--muted:#9A8F84;--line:#E2D9CE;--accent:#6B5F54;--brand:#4A3F35}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:16px}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.8 "Noto Sans TC",system-ui,sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 90px}
+  .back{font-size:13px;color:var(--accent);text-decoration:none}
+  h1{font:400 28px/1.2 "Cormorant Garamond","Noto Sans TC",serif;letter-spacing:.06em;margin:10px 0 0;color:var(--accent)}
+  h1 small{display:block;font:500 12px "Noto Sans TC",sans-serif;letter-spacing:.1em;color:var(--muted);margin-top:8px}
+  nav.toc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;margin:18px 0}
+  nav.toc strong{font-weight:500;font-size:13px;color:var(--muted)}
+  nav.toc ol{margin:6px 0 0;padding-left:20px;columns:2;column-gap:24px}
+  nav.toc a{color:var(--ink-2);text-decoration:none} nav.toc a:hover{text-decoration:underline}
+  @media (max-width:560px){nav.toc ol{columns:1}}
+  article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 20px 20px}
+  h2{font-size:19px;font-weight:700;color:var(--ink-2);margin:34px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+  article h2:first-child{border-top:0;margin-top:14px}
+  p{margin:8px 0} strong{font-weight:700;color:var(--ink-2)}
+  a{color:var(--accent)}
+  ul,ol{padding-left:22px;margin:6px 0} li{margin:3px 0}
+  li.task{list-style:none;position:relative} li.task::before{content:"☐";position:absolute;left:-20px;color:var(--accent)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14px;display:block;overflow-x:auto}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#EFE8DF;font-weight:500;white-space:nowrap}
+  code{background:#EFE8DF;border-radius:5px;padding:1px 6px;font-size:.92em}
+  figure{margin:14px auto 18px;max-width:390px;text-align:center}
+  figure img{width:100%;height:auto;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 20px rgba(44,40,36,.08);background:#fff}
+  figcaption{font-size:12.5px;color:var(--muted);margin-top:6px}
+  .note{font-size:12.5px;color:var(--muted);margin-top:16px}
+  .top{position:fixed;right:16px;bottom:16px;background:var(--brand);color:#fff;border-radius:999px;padding:8px 14px;font-size:13px;text-decoration:none;box-shadow:0 4px 14px rgba(44,40,36,.2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/admin">← 回店家後台</a>
+  <h1>後台使用手冊<small>Shizuku.nails 雫 店家後台・預約・時段・會員・價目・LINE 選單</small></h1>
+  <nav class="toc" aria-label="目錄"><strong>目錄</strong><ol>%%TOC%%</ol></nav>
+  <article>%%BODY%%</article>
+  <p class="note">手冊中的截圖使用測試資料，客人姓名與電話皆為示範用。</p>
+</div>
+<a class="top" href="#">↑ 回到頂端</a>
+</body>
+</html>
