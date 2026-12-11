@@ -4,41 +4,101 @@
     {
       "title": "服務項目",
       "items": [
-        { "key": "single", "label": "單色／漸層", "price": 1600 },
-        { "key": "frenchPlain", "label": "法式美甲（無底色）", "price": 1700 },
-        { "key": "frenchColor", "label": "法式美甲（有底色）", "price": 1900 },
-        { "key": "design", "label": "造型款設計（起）", "price": 1400 },
-        { "key": "custom", "label": "傳圖客製設計（起）", "price": 2000 }
+        {
+          "key": "single",
+          "label": "單色／漸層",
+          "price": 800
+        },
+        {
+          "key": "frenchPlain",
+          "label": "法式美甲（無底色）",
+          "price": 1700
+        },
+        {
+          "key": "frenchColor",
+          "label": "法式美甲（有底色）",
+          "price": 1900
+        },
+        {
+          "key": "design",
+          "label": "造型款設計（起）",
+          "price": 1400
+        },
+        {
+          "key": "custom",
+          "label": "傳圖客製設計（起）",
+          "price": 2000
+        }
       ]
     },
     {
       "title": "卸甲",
       "items": [
-        { "key": "removeOurs", "label": "我家卸甲續作", "price": 200 },
-        { "key": "removeOther", "label": "他店卸甲續作", "price": 300 },
-        { "key": "removeHard", "label": "他店難卸加價", "price": 150 },
-        { "key": "removeOnly", "label": "我家單卸甲", "price": 400 }
+        {
+          "key": "removeOurs",
+          "label": "我家卸甲續作",
+          "price": 200
+        },
+        {
+          "key": "removeOther",
+          "label": "他店卸甲續作",
+          "price": 300
+        },
+        {
+          "key": "removeHard",
+          "label": "他店難卸加價",
+          "price": 150
+        },
+        {
+          "key": "removeOnly",
+          "label": "我家單卸甲",
+          "price": 400
+        }
       ]
     },
     {
       "title": "延甲・飾品",
       "items": [
-        { "key": "extension", "label": "延甲（每指）", "price": 150 },
-        { "key": "jewelry", "label": "卸鑽、飾品（每指）", "price": 50 }
+        {
+          "key": "extension",
+          "label": "延甲（每指）",
+          "price": 100
+        },
+        {
+          "key": "jewelry",
+          "label": "卸鑽、飾品（每指）",
+          "price": 50
+        }
       ]
     },
     {
       "title": "特殊加購",
       "items": [
-        { "key": "colorMix", "label": "調色", "price": 100 },
-        { "key": "curved", "label": "上翹甲、甲型彎曲", "price": 200 },
-        { "key": "shortNail", "label": "超短甲（指甲齊肉）", "price": 100 }
+        {
+          "key": "colorMix",
+          "label": "調色",
+          "price": 100
+        },
+        {
+          "key": "curved",
+          "label": "上翹甲、甲型彎曲",
+          "price": 200
+        },
+        {
+          "key": "shortNail",
+          "label": "超短甲（指甲齊肉）",
+          "price": 100
+        }
       ]
     },
     {
       "title": "補甲",
       "items": [
-        { "key": "repair", "label": "逾期單指補色", "price": 150 }
+        {
+          "key": "repair",
+          "label": "逾期單指補色",
+          "price": 150
+        }
       ]
     }
   ]
