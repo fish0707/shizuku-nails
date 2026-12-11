@@ -15,7 +15,9 @@
  * POST /api/admin/content  { op: 'upload', image: 'data:image/jpeg;base64,…' }  上傳服務照片（先存進 repo，回傳路徑）
  */
 
-import { normalize, validate, UPLOAD_DIR } from '../_lib/content.mjs';
+// Vercel 把這支編成 CommonJS，不能 require() .mjs，所以用動態 import 載入共用驗證
+let lib;
+const loadLib = async () => (lib ??= await import('../_lib/content.mjs'));
 
 export const config = { runtime: 'nodejs' };
 const MAX_IMAGE_BYTES = 700 * 1024;
@@ -28,13 +30,14 @@ const GH = 'https://api.github.com';
 export async function GET(req) {
   const denied = await guard(req);
   if (denied) return denied;
+  await loadLib();
   try {
     const url = new URL(req.url);
     if (url.searchParams.get('history')) return json({ history: await history() });
     const ref = url.searchParams.get('ref');
     if (ref && !/^[0-9a-f]{7,40}$/.test(ref)) return json({ error: '版本代碼格式錯誤' }, 400);
     const { data, sha } = await readFile(ref || BRANCH);
-    return json({ data: normalize(data), sha });
+    return json({ data: lib.normalize(data), sha });
   } catch (err) {
     return fail(err);
   }
@@ -43,6 +46,7 @@ export async function GET(req) {
 export async function POST(req) {
   const denied = await guard(req);
   if (denied) return denied;
+  await loadLib();
   let body;
   try {
     body = await req.json();
@@ -59,7 +63,7 @@ export async function POST(req) {
     if (sha !== body.sha) {
       return json({ error: '價目剛被其他人修改過，請重新整理後再改', code: 'conflict' }, 409);
     }
-    const old = validate(raw);
+    const old = lib.validate(raw);
 
     // 加購項目：只能改既有代號的價格
     const groups = old.groups.map((g) => ({ ...g, items: g.items.map((it) => ({ ...it })) }));
@@ -76,7 +80,7 @@ export async function POST(req) {
 
     let next;
     try {
-      next = validate({ ...old, services: body.services, groups });
+      next = lib.validate({ ...old, services: body.services, groups });
     } catch (err) {
       return json({ error: err.message }, 400);
     }
@@ -124,7 +128,7 @@ async function upload(image) {
     const d = new Date();
     const stamp = `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}`;
     const rand = [...crypto.getRandomValues(new Uint8Array(5))].map((x) => x.toString(16).padStart(2, '0')).join('');
-    const path = `${UPLOAD_DIR}/${stamp}-${rand}.jpg`;
+    const path = `${lib.UPLOAD_DIR}/${stamp}-${rand}.jpg`;
     await gh(`/repos/${REPO}/contents/${path}`, {
       method: 'PUT',
       body: JSON.stringify({ message: '後台上傳服務照片', content: buf.toString('base64'), branch: BRANCH }),
