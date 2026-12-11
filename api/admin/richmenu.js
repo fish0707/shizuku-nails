@@ -25,7 +25,8 @@ const ALLOWED_SIZES = [
 
 export default async function handler(req) {
   const password = process.env.ADMIN_PASSWORD || '';
-  const token = process.env.LINE_CHANNEL_ACCESS_TOKEN || '';
+  // 去掉貼上時常帶到的空白、換行或 "Bearer " 前綴
+  const token = (process.env.LINE_CHANNEL_ACCESS_TOKEN || '').trim().replace(/^Bearer\s+/i, '');
 
   if (!password) {
     return json({ error: '尚未設定後台密碼（ADMIN_PASSWORD）' }, 503);
@@ -210,12 +211,16 @@ async function line(token, method, url, body, opts = {}) {
   if (res.ok) return res;
   if (res.status === 404 && opts.allow404) return null;
 
+  const raw = await res.text().catch(() => '');
   let detail = null;
   try {
-    detail = await res.json();
+    detail = JSON.parse(raw);
   } catch {}
+  const step = `${method} ${url.replace(/^https:\/\/api(-data)?\.line\.me\/v2\/bot/, '').replace(/richmenu-[0-9a-f]+/, '{id}')}`;
+  console.error('LINE API error', res.status, step, raw.slice(0, 500));
   const hint = res.status === 401 ? 'LINE 金鑰無效或已過期' : `LINE API 錯誤（${res.status}）`;
-  throw new LineError(detail && detail.message ? `${hint}：${detail.message}` : hint, detail && detail.details);
+  const reason = (detail && detail.message) || raw.slice(0, 200) || '（LINE 沒有回傳說明）';
+  throw new LineError(`${hint}：${reason}\n步驟：${step}`, detail && detail.details);
 }
 
 function decodeImage(dataUrl) {
