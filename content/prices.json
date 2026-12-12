@@ -101,14 +101,6 @@
       "title": "特殊加購（勿自填）",
       "items": [
         {
-          "key": "colorMix",
-          "name": "調色",
-          "note": "",
-          "price": 100,
-          "show": "plus",
-          "booking": true
-        },
-        {
           "key": "curved",
           "name": "上翹甲、甲型彎曲",
           "note": "",
