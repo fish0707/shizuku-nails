@@ -4,6 +4,7 @@
  *   {{p:代號}}  → 1,600（千分位，前面自己寫 $）
  *   {{n:代號}}  → 1600（純數字，用在程式與結構化資料）
  *   可用代號只有 min / max（服務項目最低／最高價）與 repair（逾期單指補色）
+ *   {{about:html}} / {{about:text}} → 首頁介紹（含 <strong>／純文字）
  *   {{services:list}} → 「單色／漸層 $800，…，傳圖客製設計 $2,000 起」
  *
  *   {{#services}} … {{/services}}  每個服務項目重複一次，裡面可用：
@@ -27,7 +28,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { validate, priceMap, addonDisplay, addonTag } from '../api/_lib/content.mjs';
+import { validate, priceMap, addonDisplay, addonTag, aboutHtml, aboutText } from '../api/_lib/content.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'dist');
@@ -93,6 +94,7 @@ export function render(text, content, where = '') {
   const bookable = data.addons.flatMap((g) => g.items).filter((it) => it.booking);
   out = each(out, 'bookingAddons', (block) => bookable.map((it, i, all) => renderAddon(block, it, i, all)).join(''));
   out = each(out, 'addonItems', (block) => data.addons.flatMap((g) => g.items).map((it, i, all) => renderAddon(block, it, i, all)).join(''));
+  out = out.replace(/\{\{about:html\}\}/g, () => aboutHtml(data.about)).replace(/\{\{about:text\}\}/g, () => aboutText(data.about));
   out = out.replace(/\{\{services:list\}\}/g, () =>
     data.services.map((s) => `${s.name} $${fmt(s.price)}${s.from ? ' 起' : ''}`).join('，'));
   const missing = new Set();

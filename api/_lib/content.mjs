@@ -2,6 +2,7 @@
  * 網站內容（content/prices.json）的格式檢查，網站建置（scripts/build.mjs）與後台 API（api/admin/content.js）共用。
  *
  * {
+ *   "about":    "首頁「關於工作室」介紹，**粗體**",                        也用在搜尋引擎描述與 llms.txt
  *   "services": [ { key, name, price, from, desc, image, badge }, … ],   服務項目（後台可新增／改名／刪除／排序）
  *   "addons":   [ { title, items: [ { key, name, note, price, show, booking } ] }, … ]   加購（後台可新增／改名／刪除／排序）
  *               show：price＝$200、plus＝+$100、finger＝$100 / 指；booking：線上預約頁可勾選
@@ -10,6 +11,8 @@
  */
 
 export const MAX_SERVICES = 12;
+export const MAX_ABOUT = 300;
+export const DEFAULT_ABOUT = '**Shizuku.nails 雫** 是台中市西區勤美商圈的私人美甲工作室，由美甲師 **Lilca** 主理。以**極日系美甲**風格為核心，提供單色漸層、貓眼鏡面、法式美甲、造型款與傳圖客製設計，所有項目皆含基礎保養。服務親民、高CP值，採完全預約制。';
 export const MAX_ADDON_GROUPS = 8;
 export const MAX_ADDON_ITEMS = 12;
 export const SHOW = ['price', 'plus', 'finger'];
@@ -53,7 +56,7 @@ export function normalize(data) {
     });
     groups = groups.slice(1);
   }
-  if (Array.isArray(data.addons)) return { ...data, services };
+  if (Array.isArray(data.addons)) return { about: DEFAULT_ABOUT, ...data, services };
   // v2 → v3
   const all = new Map();
   for (const g of groups) for (const it of g.items || []) all.set(it.key, it);
@@ -71,7 +74,7 @@ export function normalize(data) {
     .filter((g) => g.items.length);
   const repair = all.has('repair') ? all.get('repair').price : 150;
   const { groups: _drop, ...rest } = data;
-  return { ...rest, services, addons, repair };
+  return { about: DEFAULT_ABOUT, ...rest, services, addons, repair };
 }
 
 function text(v, field, max, required) {
@@ -146,7 +149,8 @@ export function validate(input) {
     };
   });
 
-  const out = { services: cleanServices, addons: cleanAddons, repair: price(data.repair, '逾期單指補色') };
+  const about = text(typeof data.about === 'string' ? data.about.replace(/\s*\n\s*/g, '') : data.about, '首頁介紹', MAX_ABOUT, true);
+  const out = { about, services: cleanServices, addons: cleanAddons, repair: price(data.repair, '逾期單指補色') };
   if (data['_說明']) out['_說明'] = data['_說明'];
   return out;
 }
@@ -164,6 +168,14 @@ export function priceMap(data) {
 
 const fmt = (n) => n.toLocaleString('en-US');
 
+// 首頁介紹：**粗體** → <strong>；純文字版拿掉 **
+export function aboutHtml(about) {
+  return about.replace(/\*\*([^*]+)\*\*/g, '<strong style="color:#4A3F35;">$1</strong>');
+}
+export function aboutText(about) {
+  return about.replace(/\*\*([^*]+)\*\*/g, '$1');
+}
+
 // 價格顯示：網站價目表、預約頁標籤
 export function addonDisplay(it) {
   return it.show === 'plus' ? `+$${fmt(it.price)}` : it.show === 'finger' ? `$${fmt(it.price)} / 指` : `$${fmt(it.price)}`;
@@ -175,6 +187,7 @@ export function addonTag(it) {
 // 兩版內容的差異（中文），給發布確認與修改紀錄用
 export function describeChanges(before, after) {
   const out = [];
+  if ((before.about || '') !== (after.about || '')) out.push('修改首頁介紹');
   const money = (n) => (Number.isInteger(n) ? `$${fmt(n)}` : '?');
   const diff = (oldList, newList, label, fields, addWord, delWord, orderWord) => {
     const byKey = new Map(oldList.map((x) => [x.key, x]));

@@ -11,7 +11,7 @@
  * GET  /api/admin/content              目前價目（含 sha）
  * GET  /api/admin/content?history=1    最近 15 次價目修改
  * GET  /api/admin/content?ref=<commit> 某次修改當時的價目
- * POST /api/admin/content  { services: [...], addons: [...], repair, sha }  發布（格式見 api/_lib/content.mjs）
+ * POST /api/admin/content  { about, services: [...], addons: [...], repair, sha }  發布（格式見 api/_lib/content.mjs）
  * POST /api/admin/content  { op: 'upload', image: 'data:image/jpeg;base64,…' }  上傳服務照片（先存進 repo，回傳路徑）
  */
 
@@ -67,7 +67,7 @@ export async function POST(req) {
     const old = lib.validate(raw);
     let next;
     try {
-      next = lib.validate({ ...old, services: body.services, addons: body.addons, repair: body.repair });
+      next = lib.validate({ ...old, about: body.about, services: body.services, addons: body.addons, repair: body.repair });
     } catch (err) {
       return json({ error: err.message }, 400);
     }

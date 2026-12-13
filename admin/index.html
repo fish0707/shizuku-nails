@@ -134,6 +134,8 @@
   .svc-check{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2)}
   .svc-ops{display:flex;gap:4px;justify-content:flex-end}
   .svc-ops button{padding:5px 9px}
+  .about-preview{margin:6px 0 0;padding:12px 14px;border-radius:10px;background:#F2EDE7;font-size:13px;line-height:1.85;color:#6B5F54}
+  .about-preview strong{color:#4A3F35}
   .addon-item{display:flex;flex-direction:column;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
   .addon-item.changed{background:linear-gradient(90deg,#FBF3E2,transparent 70%);margin:0 -16px;padding:12px 16px;border-left:3px solid #C9A24B}
   .addon-line2{grid-template-columns:170px 1fr}
@@ -957,6 +959,7 @@
 
   // 後台編輯用的格式（補上空欄位）
   const editable = d => ({
+    about: d.about || '',
     services: d.services.map(s => ({ desc: '', image: '', badge: '', from: false, ...s })),
     addons: d.addons.map(g => ({ title: g.title, items: g.items.map(it => ({ note: '', show: 'price', booking: false, ...it })) })),
     repair: d.repair,
@@ -977,8 +980,8 @@
   }
 
   function renderPriceForm() {
-    $('prForm').replaceChildren(h('div', { class: 'card', id: 'svcCard' }), h('div', { id: 'addonBox' }), h('div', { class: 'card', id: 'repairCard' }));
-    renderServices(); renderAddons(); renderRepair();
+    $('prForm').replaceChildren(h('div', { class: 'card', id: 'aboutCard' }), h('div', { class: 'card', id: 'svcCard' }), h('div', { id: 'addonBox' }), h('div', { class: 'card', id: 'repairCard' }));
+    renderAbout(); renderServices(); renderAddons(); renderRepair();
     $('prActions').style.display = '';
     updatePriceChanges();
   }
@@ -992,6 +995,30 @@
     h('button', { type: 'button', class: 'small', disabled: i === n - 1, 'aria-label': `${what}往下移`, onclick: () => move(1) }, '↓'),
     h('button', { type: 'button', class: 'small danger', onclick: del }, '刪除'));
   const focusLast = (box, sel) => { const rows = box.querySelectorAll(sel); const last = rows[rows.length - 1]; if (!last) return; last.scrollIntoView({ behavior: 'smooth', block: 'center' }); last.querySelector('input').focus(); };
+
+  /* 首頁「關於工作室」介紹：**文字** 會變粗體 */
+  function renderAbout() {
+    const c = price.cur;
+    const ta = h('textarea', { rows: 6, maxlength: LIB.MAX_ABOUT + 40, 'aria-label': '首頁介紹', style: 'width:100%;resize:vertical;line-height:1.7' });
+    ta.value = c.about;
+    const preview = h('p', { class: 'about-preview' });
+    const count = h('span', { class: 'hint', style: 'margin:0' });
+    const paint = () => {
+      const text = c.about.replace(/\s*\n\s*/g, '');
+      // 預覽：把 **粗體** 換成 <strong>（用 DOM 建立，不插入 HTML）
+      preview.replaceChildren(...text.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(part => /^\*\*[^*]+\*\*$/.test(part) ? h('strong', { text: part.slice(2, -2) }) : part));
+      const n = [...LIB.aboutText(text)].length;
+      count.textContent = `${n} 字`;
+    };
+    ta.addEventListener('input', () => { c.about = ta.value; paint(); updatePriceChanges(); });
+    paint();
+    $('aboutCard').replaceChildren(
+      h('strong', { style: 'font-weight:500', text: '首頁介紹（關於工作室）' }),
+      h('p', { class: 'hint', text: '顯示在首頁最上方，也是 Google 和 AI 讀到的店家介紹。前後加兩個星號會變粗體，例如 **極日系美甲**。' }),
+      ta,
+      h('div', { style: 'display:flex;justify-content:space-between;align-items:baseline;margin-top:8px' }, h('span', { class: 'hint', style: 'margin:0', text: '預覽' }), count),
+      preview);
+  }
 
   /* 服務項目：可改名、改價、說明、照片、排序、新增、刪除 */
   function renderServices() {
@@ -1160,6 +1187,7 @@
   function draft() {
     const c = price.cur;
     return {
+      about: c.about.replace(/\s*\n\s*/g, '').trim(),
       services: c.services.map(s => ({ key: s.key, name: s.name.trim(), price: s.price, from: !!s.from, desc: s.desc.trim(), image: s.image, badge: s.badge.trim() })),
       addons: c.addons.map(g => ({ title: g.title.trim(), items: g.items.map(it => ({ key: it.key, name: it.name.trim(), note: it.note.trim(), price: it.price, show: it.show, booking: !!it.booking })) })),
       repair: c.repair,
