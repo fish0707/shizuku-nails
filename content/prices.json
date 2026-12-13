@@ -1,6 +1,5 @@
 {
-  "_說明": "網站內容。請從後台 /admin 的「價目」分頁修改：首頁介紹（about，**粗體**）、服務項目與加購都可新增、改名、刪除、排序；補甲政策的逾期單指補色在 repair。",
-  "about": "**Shizuku.nails 雫** 是台中市西區勤美商圈的私人美甲工作室，由美甲師 **Lilca** 主理。以**極日系美甲**風格為核心，提供單色漸層、貓眼鏡面、法式美甲、造型款與傳圖客製設計，所有項目皆含基礎保養。服務親民、高CP值，採完全預約制。",
+  "about": "**Shizuku.nails 雫** 是台中市西區模範商圈近台中醫院、忠孝國小的自宅美甲工作室。由美甲師 **Lilca** 為您服務。**日系美甲**風格為核心，提供單色漸層、貓眼鏡面、法式、造型款與傳圖客製設計，所有項目皆含基礎保養，採完全預約制。",
   "services": [
     {
       "key": "single",
@@ -71,7 +70,7 @@
         {
           "key": "removeOnly",
           "name": "我家單卸甲",
-          "note": "不接他店",
+          "note": "不接他店純卸甲",
           "price": 400,
           "show": "price",
           "booking": false
@@ -83,19 +82,19 @@
       "items": [
         {
           "key": "extension",
-          "name": "延甲（最多兩指）",
-          "note": "",
+          "name": "延甲",
+          "note": "如需十隻全延需提前告知或於預約備注寫明",
           "price": 100,
           "show": "finger",
           "booking": true
         },
         {
           "key": "jewelry",
-          "name": "卸鑽、飾品",
-          "note": "請事先告知",
-          "price": 50,
+          "name": "他家卸甲困難操作",
+          "note": "現場評估",
+          "price": 150,
           "show": "finger",
-          "booking": true
+          "booking": false
         }
       ]
     },
@@ -105,21 +104,22 @@
         {
           "key": "curved",
           "name": "上翹甲、甲型彎曲",
-          "note": "",
+          "note": "現場評估",
           "price": 100,
           "show": "plus",
-          "booking": true
+          "booking": false
         },
         {
           "key": "shortNail",
           "name": "超短甲（指甲齊肉）",
           "note": "",
-          "price": 50,
+          "price": 100,
           "show": "plus",
           "booking": false
         }
       ]
     }
   ],
-  "repair": 150
+  "repair": 150,
+  "_說明": "網站內容。請從後台 /admin 的「價目」分頁修改：首頁介紹（about，**粗體**）、服務項目與加購都可新增、改名、刪除、排序；補甲政策的逾期單指補色在 repair。"
 }
